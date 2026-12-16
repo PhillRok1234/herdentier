@@ -12,7 +12,9 @@ const answer = (p, d, i, t) => one('select public.herd_answer($1,$2,$3,$4)', [p,
 const state = p => one('select public.herd_state($1)', [p]);
 const play = async (p, t) => { const q = await next(p); return answer(p, q.day, q.idx, t); };
 const key = s => one('select herd.key($1)', [s]);
-const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh'); await at(Date.parse('2026-12-15T10:00:00Z')); };
+const survey = p => one('select public.herd_survey_next($1)', [p]);
+const sAnswer = (p, pos, t) => one('select public.herd_survey_answer($1,$2,$3)', [p, pos, t]);
+const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done'); await at(Date.parse('2026-12-15T10:00:00Z')); };
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
@@ -112,6 +114,36 @@ test('Neue Spieler pro Anschluss begrenzt, auch ohne festgesetzte Uhr', async ()
 test('Schnittstelle: nur drei Funktionen für Besucher', async () => {
   const fns = (await db.query(`select p.oid::regprocedure::text f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'herd') and has_function_privilege('anon', p.oid, 'execute')`)).rows.map(r => r.f).sort();
-  assert.deepEqual(fns, ['herd_answer(uuid,integer,integer,text)', 'herd_next(uuid)', 'herd_state(uuid)']);
+  assert.deepEqual(fns, ['herd_answer(uuid,integer,integer,text)', 'herd_next(uuid)', 'herd_state(uuid)', 'herd_survey_answer(uuid,integer,text)', 'herd_survey_next(uuid)']);
   assert.equal(await one(`select has_schema_privilege('anon', 'herd', 'usage')`), false);
+});
+
+test('Tippfehler unter neuen, nicht hinterlegten Antworten', async () => {
+  await play(uuid(), 'Astrology'); await play(uuid(), 'Astrology');
+  assert.equal((await play(uuid(), 'astrolgy')).answer, 'Astrology');
+  assert.equal((await play(uuid(), 'Astronomy')).votes, 1);   // zwei Buchstaben anders: eigene Antwort
+});
+test('Umfrage: kommende Fragen bekommen einen Startbestand', async () => {
+  const s0 = await survey(uuid());
+  assert.equal(s0.questions.length, 10); assert.equal(s0.questions[0].pos, 0);
+  for (let n = 0; n < 4; n++) await sAnswer(uuid(), 5, n < 3 ? "you've grown" : 'Eat more');   // Frage 1 von Tag 2
+  await at(Date.parse('2026-12-16T10:00:00Z'));
+  const p = uuid(), q = await next(p);
+  assert.equal(q.question, 'Name something grandparents always say.'); assert.equal(q.asked, 4);
+  const r = await answer(p, q.day, q.idx, 'look how big you are');
+  assert.equal(r.votes, 4); assert.equal(r.points, 100); assert.equal(r.asked, 5);
+});
+test('Umfrage: Frage, die heute läuft, zählt direkt', async () => {
+  await next(uuid());                                                    // Frage 1 von heute ist im Spiel
+  const r = await sAnswer(uuid(), 0, 'Wine'); assert.equal(r.status, 'counted');
+  assert.equal((await next(uuid())).asked, 1);
+});
+test('Umfrage: keine doppelte Stimme, schon beantwortete Fragen verschwinden', async () => {
+  const a = uuid();
+  await sAnswer(a, 0, 'Wine');
+  assert.equal((await sAnswer(a, 0, 'Cars')).status, 'duplicate');
+  const s1 = await survey(a); assert.equal(s1.answered, 1); assert.ok(!s1.questions.some(q => q.pos === 0));
+  await next(uuid()); await answer(a, 1, 0, 'Wine').catch(() => {});      // a hat die Frage nicht im Spiel gesehen: abgelehnt
+  const q = await next(a); const r = await answer(a, q.day, q.idx, 'Wine');
+  assert.equal(r.votes, 1);                                               // Umfrage-Stimme + Spiel = eine Stimme
 });

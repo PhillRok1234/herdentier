@@ -6,6 +6,11 @@ Tägliches Umfragespiel. Fünf Fragen, 20 Sekunden je Antwort. Die bisherigen Sp
 - **Daten und Regeln:** Postgres bei Supabase, `supabase/schema.sql`. Die Seite ruft nur `herd_state`, `herd_next` und `herd_answer` auf.
 - **Fragen:** `questions.txt`, eingespielt mit `npm run seed` (erzeugt `supabase/seed.sql`). Neue Fragen nur unten anhängen.
 
+## Umfrage (Startbestand)
+`https://phillrok1234.github.io/sheeple/?survey` – Freunde und Familie beantworten Fragen ohne Uhr und Punkte, in der Reihenfolge der kommenden Spieltage.
+Die Antworten liegen in `herd.survey` und werden beim ersten Spielzugriff auf die Frage zum Startbestand des Tages. Läuft die Frage heute schon, zählt die Antwort direkt.
+Wer eine Frage in der Umfrage beantwortet hat, zählt im Spiel nicht doppelt.
+
 ## Lokal
 
     npm install

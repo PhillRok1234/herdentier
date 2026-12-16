@@ -104,7 +104,8 @@ summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;l
 summary::-webkit-details-marker{display:none}
 summary>span:first-child{flex:1} summary strong{display:block;font-weight:700;line-height:1.2} summary small{font-size:16px;color:var(--soft)}
 .actions{display:flex;flex-wrap:wrap;gap:14px 18px;padding:0 6px 6px 0} .actions button{flex:1 1 200px}
-.note{font-size:17px;color:var(--soft)}
+.note{font-size:16px;color:var(--soft)}
+.note a{color:var(--ink)}
 footer{max-width:640px;margin:0 auto;padding:0 12px 28px;font:400 11px/1.4 Silk,monospace;text-transform:uppercase;color:#1d3a14}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -401,7 +402,41 @@ function fail(e) {
   const text = { 'new-day': "it's past midnight. fresh questions are in.", 'too-many': 'too many new players from your connection. try again in an hour.', done: "you've answered everything today." }[e.message] ?? "the flock can't be reached right now.";
   show(el('h2', {}, 'hold on'), el('p', {}, text), el('div', { class: 'actions' }, el('button', { onclick: load }, 'reload')));
 }
-async function load() { try { S = await api('state'); S.done ? finish() : start(); } catch (e) { fail(e); } }
+/* ---------- survey: build the baseline before a question goes live ---------- */
+const SURVEY = new URLSearchParams(location.search).has('survey');
+async function surveyHome() {
+  document.body.classList.remove('playing');
+  let info; try { info = await api('survey_next'); } catch (e) { return fail(e); }
+  Stage.herd(info.people, false);
+  const left = info.total - info.answered;
+  show(el('h2', {}, 'build the flock'),
+    el('p', {}, "you're one of the first sheep. answer with the first thing that comes to mind. no timer, no points: your answers become the poll everyone else plays against."),
+    el('div', {class: 'stats'}, el('span', {}, el('b', {}, nf(info.people)), info.people === 1 ? ' sheep helping' : ' sheep helping'), el('span', {}, 'you: ', el('b', {}, `${info.answered}/${info.total}`))),
+    left ? el('div', {class: 'actions'}, el('button', {onclick: () => surveyRun(info.questions)}, `▶ answer ${Math.min(10, left)} questions`))
+         : el('p', {}, "you've answered every question. thank you!"),
+    el('p', {class: 'note'}, "please don't share this page. share ", el('a', {href: './'}, 'the game'), ' instead.'));
+}
+function surveyRun(qs) {
+  document.body.classList.add('playing');
+  let k = 0;
+  const step = () => {
+    if (k >= qs.length) return surveyHome();
+    const q = qs[k];
+    const input = el('input', { name: 'a', maxlength: 40, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'next', 'aria-label': 'your answer', placeholder: 'first thing that comes to mind' });
+    const btn = el('button', {}, 'next ▶'), skip = el('button', { class: 'plain', type: 'button', onclick: () => go('') }, 'skip');
+    const go = async t => {
+      btn.disabled = skip.disabled = true;
+      try { await api('survey_answer', { pos: q.pos, answer: t }); }
+      catch (e) { if (e.status) return fail(e); btn.disabled = skip.disabled = false; btn.textContent = 'no signal · try again'; return; }
+      k++; step();
+    };
+    show(kicker(`survey · ${k + 1}/${qs.length}`), el('h2', {}, q.question),
+      el('form', { onsubmit: e => { e.preventDefault(); go(input.value); } }, input, el('div', { class: 'actions' }, btn, skip)));
+    input.focus({ preventScroll: true });
+  };
+  step();
+}
+async function load() { if (SURVEY) return surveyHome(); try { S = await api('state'); S.done ? finish() : start(); } catch (e) { fail(e); } }
 load();
 </script>
 </body>

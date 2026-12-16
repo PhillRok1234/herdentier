@@ -31,6 +31,9 @@ create index if not exists tally_rank on herd.tally(day, idx, n desc);
 create table if not exists herd.asked(day int, idx int, n int not null, primary key(day, idx));
 create table if not exists herd.stats(day int primary key, until timestamptz not null, hist int[] not null, players int not null);
 create table if not exists herd.fresh(ip text, hour timestamptz, n int not null, primary key(ip, hour));
+-- Umfrage vor dem Spieltag: Antworten je Frage (pos), werden beim ersten Spieltag der Frage zum Startbestand
+create table if not exists herd.survey(pos int, key text, label text not null, n int not null, primary key(pos, key));
+create table if not exists herd.survey_done(player uuid, pos int, status smallint not null, at timestamptz not null default now(), primary key(player, pos));
 -- status: 0 gezeigt, 1 gezählt, 2 leer oder zu spät, 3 zählt nicht
 
 -- Spielzeit. Tests können sie mit set_config('herd.now', ...) festsetzen. pg_catalog.now() ausdrücklich, sonst ruft sie sich selbst auf.
@@ -74,6 +77,46 @@ begin
   return case when array_length(hits, 1) = 1 then hits[1] end;
 end $$;
 
+-- Tippfehler gegen schon gegebene (nicht hinterlegte) Antworten: genau ein Buchstabe Abweichung, bei Gleichstand die häufigere.
+-- Strenger als bei hinterlegten Antworten, sonst würden "astronomy" und "astrology" eins.
+create or replace function herd.fuzzy_seen(keys text[], k text) returns text language plpgsql immutable set search_path = extensions, pg_catalog as $$
+declare mx int := 1; best text; bd int := 99; c text; dd int;
+begin
+  if keys is null then return null; end if;
+  if k = any (keys) then return k; end if;
+  if length(k) < 5 then return null; end if;
+  foreach c in array keys loop
+    if length(c) >= 4 and left(c, 1) = left(k, 1) and abs(length(c) - length(k)) <= mx then
+      dd := extensions.levenshtein(k, c);
+      if dd <= mx and dd < bd then bd := dd; best := c; end if;
+    end if;
+  end loop;
+  return best;
+end $$;
+
+-- Antwort einordnen: 1 zählt, 2 leer, 3 zählt nicht. d/i = Spieltag, sonst Umfrage.
+create or replace function herd.resolve(p_pos int, txt text, d int, i int, out st int, out canon text, out lbl text) language plpgsql set search_path = herd as $$
+declare q questions; t text := left(coalesce(txt, ''), 40); k text; seen text[];
+begin
+  select * into q from questions where pos = p_pos;
+  k := key(t);
+  if k = '' then st := 2; return; end if;
+  if is_blocked(t) or k = any (q.blocked_keys) then st := 3; return; end if;
+  canon := coalesce((select a.canon from aliases a where a.pos = p_pos and a.key = k),
+                    (select m.canon from merges m where m.pos = p_pos and m.key = k), fuzzy(p_pos, k));
+  if canon is null then
+    select array_agg(x.key order by x.n desc) into seen from (
+      select t2.key, t2.n from tally t2 where t2.day = d and t2.idx = i
+      union all select s.key, s.n from survey s where s.pos = p_pos
+      order by 2 desc limit 3000) x;
+    canon := coalesce(fuzzy_seen(seen, k), k);
+  end if;
+  if canon = any (q.blocked_keys) then st := 3; canon := null; return; end if;
+  st := 1;
+  t := regexp_replace(btrim(t), '\s+', ' ', 'g');
+  lbl := coalesce((select l.label from labels l where l.pos = p_pos and l.canon = resolve.canon), upper(left(t, 1)) || substr(t, 2));
+end $$;
+
 -- Fragenkatalog neu einlesen (nach dem Seed)
 create or replace function herd.rebuild() returns void language plpgsql set search_path = herd as $$
 declare r record; k text; c text; prev text;
@@ -101,7 +144,13 @@ begin
   if p is null then
     select count(*) into c from questions;
     p := (((d - 1) * (cfg()).per_day + i) % c + c) % c;
-    insert into schedule values (d, i, p) on conflict do nothing;
+    insert into schedule values (d, i, p) on conflict do nothing returning pos into p;
+    if p is not null then          -- erster Zugriff auf diesen Spieltag: Umfrage-Antworten als Startbestand übernehmen
+      insert into tally (day, idx, key, label, n) select d, i, s.key, s.label, s.n from survey s where s.pos = p
+        on conflict (day, idx, key) do update set n = tally.n + excluded.n;
+      insert into asked select d, i, sum(s.n)::int from survey s where s.pos = p having sum(s.n) > 0
+        on conflict (day, idx) do update set n = asked.n + excluded.n;
+    end if;
     select pos into p from schedule where day = d and idx = i;
   end if;
   return p;
@@ -176,29 +225,29 @@ begin
 end $$;
 
 create or replace function herd.answer(p uuid, d int, i int, txt text) returns jsonb language plpgsql set search_path = herd as $$
-declare r plays; q questions; t text := left(coalesce(txt, ''), 40); k text; v_canon text; st int; lbl text;
+declare r plays; res record; st int; dup boolean;
 begin
   if d is distinct from today() then raise exception 'new-day'; end if;
   select * into r from plays where player = p and day = d and idx = i for update;
   if not found then raise exception 'not-shown'; end if;
   if r.status <> 0 then return result(d, i, r.status, r.key); end if;            -- doppelt gesendet: erstes Ergebnis gilt
-  select * into q from questions where pos = r.pos;
-  k := key(t);
-  if herd.now() - r.shown_at > make_interval(secs => ((cfg()).seconds + (cfg()).grace_seconds)::double precision) or k = '' then st := 2;
-  elsif is_blocked(t) or k = any (q.blocked_keys) then st := 3;
+  if herd.now() - r.shown_at > make_interval(secs => ((cfg()).seconds + (cfg()).grace_seconds)::double precision) then
+    select 2 as st, null::text as canon, null::text as lbl into res;
   else
-    v_canon := coalesce((select a.canon from aliases a where a.pos = r.pos and a.key = k),
-                      (select m.canon from merges m where m.pos = r.pos and m.key = k), fuzzy(r.pos, k), k);
-    if v_canon = any (q.blocked_keys) then st := 3; else st := 1; end if;
+    select * into res from resolve(r.pos, txt, d, i);
   end if;
-  update plays set status = st, key = case when st = 1 then v_canon end where player = p and day = d and idx = i;
+  st := res.st;
+  update plays set status = st, key = case when st = 1 then res.canon end where player = p and day = d and idx = i;
   if st = 1 then
-    t := regexp_replace(btrim(t), '\s+', ' ', 'g');
-    lbl := coalesce((select label from labels where pos = r.pos and labels.canon = v_canon), upper(left(t, 1)) || substr(t, 2));
-    insert into tally (day, idx, key, label, n) values (d, i, v_canon, lbl, 1) on conflict (day, idx, key) do update set n = tally.n + 1;
-    insert into asked values (d, i, 1) on conflict (day, idx) do update set n = asked.n + 1;
+    -- wer die Frage schon in der Umfrage beantwortet hat, zählt nicht doppelt
+    dup := exists (select 1 from survey_done sd where sd.player = p and sd.pos = r.pos and sd.status = 1)
+       and exists (select 1 from tally t where t.day = d and t.idx = i and t.key = res.canon);
+    if not dup then
+      insert into tally (day, idx, key, label, n) values (d, i, res.canon, res.lbl, 1) on conflict (day, idx, key) do update set n = tally.n + 1;
+      insert into asked values (d, i, 1) on conflict (day, idx) do update set n = asked.n + 1;
+    end if;
   end if;
-  return result(d, i, st, v_canon);
+  return result(d, i, st, res.canon);
 end $$;
 
 -- Verteilung aller Tagespunkte, 30 Sekunden zwischengespeichert
@@ -266,6 +315,41 @@ end $$;
 create or replace function herd.hide(d int, frage int, antwort text) returns int language sql set search_path = herd as
 $$ update herd.tally set hidden = true where day = d and idx = frage - 1 and (lower(label) = lower(antwort) or key = herd.key(antwort)) returning n $$;
 
+-- Umfrage: nächste Fragen, in der Reihenfolge der kommenden Spieltage, ohne schon beantwortete
+create or replace function herd.survey_next(p uuid, lim int default 10) returns jsonb language plpgsql set search_path = herd as $$
+declare c int := (select count(*) from questions); first int; qs jsonb;
+begin
+  if p is null then raise exception 'no-player'; end if;
+  first := (((today() - 1) * (cfg()).per_day) % c + c) % c;
+  select coalesce(jsonb_agg(jsonb_build_object('pos', q.pos, 'question', q.text) order by (q.pos - first + c) % c), '[]') into qs
+    from (select * from questions q where not exists (select 1 from survey_done sd where sd.player = p and sd.pos = q.pos)
+          order by (q.pos - first + c) % c limit greatest(1, least(lim, 50))) q;
+  return jsonb_build_object('questions', qs, 'total', c,
+    'answered', (select count(*) from survey_done where player = p),
+    'people', (select count(distinct player) from survey_done));
+end $$;
+
+-- Umfrage-Antwort. Ist die Frage heute schon im Spiel, zählt sie direkt für heute.
+create or replace function herd.survey_answer(p uuid, p_pos int, txt text) returns jsonb language plpgsql set search_path = herd as $$
+declare d int := today(); i int; res record;
+begin
+  if p is null or not exists (select 1 from questions where pos = p_pos) then raise exception 'not-shown'; end if;
+  if exists (select 1 from survey_done where player = p and pos = p_pos) then return jsonb_build_object('status', 'duplicate'); end if;
+  if not exists (select 1 from survey_done where player = p) and not exists (select 1 from plays where player = p) then perform admit(); end if;
+  select idx into i from schedule where day = d and pos = p_pos;
+  select * into res from resolve(p_pos, txt, case when i is not null then d end, i);
+  if res.st = 1 then
+    if i is not null then
+      insert into tally (day, idx, key, label, n) values (d, i, res.canon, res.lbl, 1) on conflict (day, idx, key) do update set n = tally.n + 1;
+      insert into asked values (d, i, 1) on conflict (day, idx) do update set n = asked.n + 1;
+    else
+      insert into survey values (p_pos, res.canon, res.lbl, 1) on conflict (pos, key) do update set n = survey.n + 1;
+    end if;
+  end if;
+  insert into survey_done (player, pos, status) values (p, p_pos, res.st);
+  return jsonb_build_object('status', (array['open', 'counted', 'empty', 'blocked'])[res.st + 1], 'answer', res.lbl);
+end $$;
+
 -- Öffentliche Schnittstelle
 create or replace function public.herd_state(player uuid default null) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.state(player) $$;
@@ -273,7 +357,13 @@ create or replace function public.herd_next(player uuid) returns jsonb language 
 $$ select herd.next(player) $$;
 create or replace function public.herd_answer(player uuid, day int, idx int, answer text) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.answer(player, day, idx, answer) $$;
+create or replace function public.herd_survey_next(player uuid) returns jsonb language sql security definer set search_path = '' as
+$$ select herd.survey_next(player) $$;
+create or replace function public.herd_survey_answer(player uuid, pos int, answer text) returns jsonb language sql security definer set search_path = '' as
+$$ select herd.survey_answer(player, pos, answer) $$;
 
 revoke all on all functions in schema herd from public;
-revoke all on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text) from public;
-grant execute on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text) to anon, authenticated;
+revoke all on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text),
+  public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text) from public;
+grant execute on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text),
+  public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text) to anon, authenticated;
