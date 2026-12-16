@@ -103,6 +103,8 @@ summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;l
 summary::-webkit-details-marker{display:none}
 summary>span:first-child{flex:1} summary strong{display:block;font-weight:700;line-height:1.25} summary small{font-size:16px;color:var(--soft)}
 .actions{display:flex;flex-wrap:wrap;gap:14px 18px;padding:0 6px 6px 0} .actions button{flex:1 1 200px}
+.actions.pair button{flex:1 1 0;min-width:0;padding:12px 10px}
+details.past{border:0} details.past>summary{font:400 22px/1.1 var(--sys);padding:4px 0;color:var(--soft)} details.past[open]>summary{color:var(--ink)}
 .note{font-size:16px;color:var(--soft)}
 .note a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -213,7 +215,7 @@ const Stage = window.Stage = (() => {
   }
   function run(r) {
     layout();
-    const counted = r.outcome === 'counted', othersTotal = Math.max(0, r.asked - (counted ? 1 : 0));
+    const counted = r.outcome === 'counted' && !r.practice, othersTotal = Math.max(0, r.asked - (counted ? 1 : 0));
     const top = r.board.filter(b => !b.rank), mine = r.board.find(b => b.mine);
     const data = top.slice(0, mine && !top.slice(0, 4).includes(mine) ? 3 : 4);
     if (mine && !data.includes(mine)) data.push(mine);
@@ -231,7 +233,7 @@ const Stage = window.Stage = (() => {
     got.forEach((g, i) => { for (let j = 0; j < g; j++) send(flock[n++], pens[i]); });
     if (me) {
       const p = pens.find(p => p.data.mine);
-      me.kind = counted && r.points < 8 ? 'black' : 'me';
+      me.kind = r.outcome === 'counted' && r.points < 8 ? 'black' : 'me';
       if (p) send(me, p, true, still ? 0 : .7); else me.home = herdBox();
     }
   }
@@ -347,27 +349,51 @@ function start() {
       el('li', {}, 'say what everyone says. top answer scores 100.'),
       el('li', {}, 'the poll is everyone who played before you.')),
     el('div', { class: 'stats' }, el('span', {}, 'day ', el('b', {}, S.day)), el('span', {}, el('b', {}, nf(S.today)), ' sheep today'), el('span', {}, 'reset in ', el('b', {}, untilReset()))),
-    el('div', { class: 'actions' }, el('button', { onclick: ask }, S.started ? '▶ keep going' : '▶ join the flock')),
+    el('div', { class: 'actions' }, el('button', { onclick: ask }, S.started ? '▶ keep going' : '▶ join the flock'), S.day > 1 && el('button', { class: 'plain', onclick: practice }, 'practice past days')),
     S.yesterday && past());
 }
-async function ask(ev) {
-  if (ev?.target) ev.target.disabled = true;
-  let n; try { n = await api('next'); } catch (e) { return fail(e); }
-  document.body.classList.add('playing'); S.started = true; steps(n.idx); Stage.herd(n.asked, true);
+function questionScreen({ head, question, left, submit }) {
   const input = el('input', { name: 'a', maxlength: 40, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'your answer', placeholder: 'your answer' });
   const bar = el('i'), track = el('div', { class: 'timer', role: 'timer', 'aria-label': `${S.seconds} seconds` }, bar), btn = el('button', {}, 'lock it in');
   let sent = false;
   const send = async () => {
     if (sent) return; sent = true; btn.disabled = true; input.readOnly = true; clearInterval(timer);
-    try { const r = await api('answer', { day: n.day, idx: n.idx, answer: input.value }); S.results.push(r); reveal(r); }
+    try { await submit(input.value); }
     catch (e) { if (e.status) return fail(e); sent = false; btn.disabled = false; input.readOnly = false; btn.textContent = 'no signal · try again'; }
   };
-  show(kicker(`question ${n.idx + 1}/${S.perDay} · `, ...asked(n.asked)), el('h2', {}, n.question), track,
+  show(head, el('h2', {}, question), track,
     el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) send(); else input.focus(); } }, input, btn));
   input.focus({ preventScroll: true });
-  const end = performance.now() + n.left * 1000, steps8 = 40;
-  const tick = () => { const left = Math.max(0, (end - performance.now()) / 1000); bar.style.transform = `scaleX(${Math.ceil(left / S.seconds * steps8) / steps8})`; track.classList.toggle('hurry', left < 6); if (!left) send(); };
+  const end = performance.now() + left * 1000, steps8 = 40;
+  const tick = () => { const l = Math.max(0, (end - performance.now()) / 1000); bar.style.transform = `scaleX(${Math.ceil(l / S.seconds * steps8) / steps8})`; track.classList.toggle('hurry', l < 6); if (!l) send(); };
   tick(); timer = setInterval(tick, 100);
+}
+async function ask(ev) {
+  if (ev?.target) ev.target.disabled = true;
+  let n; try { n = await api('next'); } catch (e) { return fail(e); }
+  document.body.classList.add('playing'); S.started = true; steps(n.idx); Stage.herd(n.asked, true);
+  questionScreen({ head: kicker(`question ${n.idx + 1}/${S.perDay} · `, ...asked(n.asked)), question: n.question, left: n.left,
+    submit: async t => { const r = await api('answer', { day: n.day, idx: n.idx, answer: t }); S.results.push(r); reveal(r); } });
+}
+/* ---------- practice: past days against their final board, doesn't count ---------- */
+async function practice(ev) {
+  if (ev?.currentTarget) ev.currentTarget.disabled = true;
+  let q; try { q = await api('practice_next'); } catch (e) { return fail(e); }
+  document.body.classList.add('playing'); $('#steps').replaceChildren(); Stage.herd(q.asked, true);
+  questionScreen({ head: kicker(`practice · day ${q.day} · `, ...asked(q.asked)), question: q.question, left: S.seconds,
+    submit: async t => practiceReveal(await api('practice_answer', { day: q.day, idx: q.idx, answer: t })) });
+}
+function practiceReveal(r) {
+  Stage.run(r);
+  const [head, text] = r.outcome === 'empty' ? ["time's up", 'no answer, no points.']
+    : r.outcome === 'blocked' ? ["doesn't count", "we don't take that answer here."]
+    : !r.votes ? ['black sheep', `nobody said “${r.answer}” on day ${r.day}.`]
+    : [r.points === 100 ? 'heart of the flock' : r.points >= 40 ? 'with the flock' : r.points >= 8 ? 'edge of the flock' : 'black sheep',
+       `${nf(r.votes)} of ${nf(r.asked)} sheep said “${r.answer}” on day ${r.day}.`];
+  const h = el('h2', { tabindex: -1 }, head);
+  show(kicker(`practice · day ${r.day} · doesn't count`), el('div', { class: 'score' }, el('span', { class: 'tag big' }, String(r.points)), h), el('p', {}, text), boardOf(r, 4),
+    el('div', { class: 'actions pair' }, el('button', { onclick: practice }, '▶ another'), el('button', { class: 'plain', onclick: load }, 'back')));
+  h.focus({ preventScroll: true });
 }
 function reveal(r) {
   steps(); Stage.run(r);
@@ -378,7 +404,7 @@ function reveal(r) {
 }
 const list = rs => rs.map(r => el('details', {}, el('summary', {}, el('span', {}, el('strong', {}, r.question),
   el('small', {}, r.answer ? `you: ${r.answer}` : r.board[0] ? `top: ${r.board[0].label}` : 'no answer')), el('span', { class: 'tag' }, r.answer || !r.board[0] ? String(r.points) : '–')), boardOf(r)));
-const past = () => el('section', { style: 'display:grid;gap:12px;margin-top:8px' }, el('h3', {}, S.yesterday.played ? `yesterday's final: ${nf(S.yesterday.sum)} / ${S.maxPoints}` : 'how the flock answered yesterday'), el('div', {}, list(S.yesterday.results)));
+const past = () => el('details', { class: 'past' }, el('summary', {}, '▸ ', S.yesterday.played ? `yesterday's final: ${nf(S.yesterday.sum)} / ${S.maxPoints}` : 'how the flock answered yesterday'), el('div', {}, list(S.yesterday.results)));
 let lastSum;
 async function refresh(ev) {
   const btn = ev.currentTarget, before = S.sum, rank = S.betterThan;
@@ -404,14 +430,14 @@ function finish(note) {
     el('p', {}, `out of ${S.maxPoints}. still moving until the reset in ${untilReset()}.`),
     S.betterThan != null && el('p', {}, `better than ${S.betterThan}% of ${nf(S.players)} sheep today.`),
     S.streak > 1 && el('p', {}, `${S.streak}-day streak.`),
-    el('div', { class: 'actions' }, share, el('button', { class: 'plain', onclick: refresh }, 'refresh score')),
+    el('div', { class: 'actions' }, share, el('button', { class: 'plain', onclick: refresh }, 'refresh score'), S.day > 1 && el('button', { class: 'plain', onclick: practice }, '▶ practice past days')),
     note && el('p', { class: 'note', role: 'status' }, note),
     el('div', {}, list(S.results)), S.yesterday && past());
   lastSum = S.sum;
   poll = setInterval(async () => { if (document.hidden || document.querySelector('details[open]')) return; try { S = await api('state'); S.done ? (S.sum !== lastSum && finish()) : start(); } catch {} }, 60000);
 }
 function fail(e) {
-  const text = { 'new-day': "it's past midnight. fresh questions are in.", 'too-many': 'too many new players from your connection. try again in an hour.', done: "you've answered everything today." }[e.message] ?? "the flock can't be reached right now.";
+  const text = { 'no-practice': 'practice opens tomorrow: then you can replay past days.', 'new-day': "it's past midnight. fresh questions are in.", 'too-many': 'too many new players from your connection. try again in an hour.', done: "you've answered everything today." }[e.message] ?? "the flock can't be reached right now.";
   show(el('h2', {}, 'hold on'), el('p', {}, text), el('div', { class: 'actions' }, el('button', { onclick: load }, 'reload')));
 }
 /* ---------- survey: build the baseline before a question goes live ---------- */

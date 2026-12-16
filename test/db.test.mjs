@@ -14,7 +14,7 @@ const play = async (p, t) => { const q = await next(p); return answer(p, q.day, 
 const key = s => one('select herd.key($1)', [s]);
 const survey = p => one('select public.herd_survey_next($1)', [p]);
 const sAnswer = (p, pos, t) => one('select public.herd_survey_answer($1,$2,$3)', [p, pos, t]);
-const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done, herd.ai_checked, herd.ai_runs'); await at(Date.parse('2026-12-15T10:00:00Z')); };
+const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done, herd.ai_checked, herd.ai_runs, herd.practice_done'); await at(Date.parse('2026-12-15T10:00:00Z')); };
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
@@ -114,7 +114,7 @@ test('Neue Spieler pro Anschluss begrenzt, auch ohne festgesetzte Uhr', async ()
 test('Schnittstelle: nur drei Funktionen für Besucher', async () => {
   const fns = (await db.query(`select p.oid::regprocedure::text f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'herd') and has_function_privilege('anon', p.oid, 'execute')`)).rows.map(r => r.f).sort();
-  assert.deepEqual(fns, ['herd_answer(uuid,integer,integer,text)', 'herd_next(uuid)', 'herd_state(uuid)', 'herd_survey_answer(uuid,integer,text)', 'herd_survey_next(uuid)']);
+  assert.deepEqual(fns, ['herd_answer(uuid,integer,integer,text)', 'herd_next(uuid)', 'herd_practice_answer(uuid,integer,integer,text)', 'herd_practice_next(uuid)', 'herd_state(uuid)', 'herd_survey_answer(uuid,integer,text)', 'herd_survey_next(uuid)']);
   assert.equal(await one(`select has_schema_privilege('anon', 'herd', 'usage')`), false);
 });
 
@@ -199,4 +199,22 @@ test('KI-Abgleich: offene Antworten sammeln, Entscheidungen übernehmen, Kostenb
   assert.equal(await one(`select n from herd.survey where pos = 7 and key = herd.key('Stamps')`), 1);
   await db.exec("update herd.ai_runs set at = at - interval '10 minutes'");
   assert.equal(await one('select herd.ai_pending()'), null);              // alles geprüft: nichts mehr zu tun
+});
+
+test('Übungsmodus: vergangene Fragen gegen den Endstand, erste Antwort füttert die Umfrage', async () => {
+  const pn = p => one('select public.herd_practice_next($1)', [p]);
+  const pa = (p, d, i, t) => one('select public.herd_practice_answer($1,$2,$3,$4)', [p, d, i, t]);
+  await assert.rejects(pn(uuid()), /no-practice/);                       // Tag 1: noch nichts Vergangenes
+  for (const t of ['Wine', 'Wine', 'Politics']) await play(uuid(), t);
+  await at(Date.parse('2026-12-16T10:00:00Z'));                         // Tag 2
+  const a = uuid(), q = await pn(a);
+  assert.equal(q.day, 1); assert.equal(q.idx, 0); assert.equal(q.asked, 3);
+  let r = await pa(a, 1, 0, 'politcs');
+  assert.equal(r.answer, 'Politics'); assert.equal(r.points, 50); assert.equal(r.votes, 1); assert.equal(r.asked, 3);
+  assert.equal(await one('select n from herd.tally where day = 1 and idx = 0 and key = $1', [await key('Politics')]), 1);   // Tafel unverändert
+  assert.equal(await one('select n from herd.survey where pos = 0 and key = $1', [await key('Politics')]), 1);              // Umfrage für den nächsten Durchlauf
+  r = await pa(a, 1, 0, 'Politics');
+  assert.equal(await one('select n from herd.survey where pos = 0 and key = $1', [await key('Politics')]), 1);              // zweiter Versuch zählt nicht
+  assert.equal((await pa(uuid(), 1, 0, 'Underwater basket weaving')).points, 0);
+  await assert.rejects(pa(a, 2, 0, 'x'), /not-shown/);                   // heutige Frage ist keine Übung
 });

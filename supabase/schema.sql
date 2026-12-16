@@ -36,6 +36,8 @@ create table if not exists herd.stats(day int primary key, until timestamptz not
 create table if not exists herd.fresh(ip text, hour timestamptz, n int not null, primary key(ip, hour));
 -- Umfrage vor dem Spieltag: Antworten je Frage (pos), werden beim ersten Spieltag der Frage zum Startbestand
 create table if not exists herd.survey(pos int, key text, label text not null, n int not null, primary key(pos, key));
+-- Übungsmodus: Fragen vergangener Tage gegen deren Endstand
+create table if not exists herd.practice_done(player uuid, day int, idx int, at timestamptz not null default now(), primary key(player, day, idx));
 -- KI-Abgleich
 create table if not exists herd.ai_checked(pos int, key text, at timestamptz not null default now(), primary key(pos, key));
 create table if not exists herd.ai_runs(id bigserial primary key, at timestamptz not null default now(), items int, merged int, hidden int, error text);
@@ -468,6 +470,44 @@ begin
   return jsonb_build_object('merged', n_merged, 'hidden', hid);
 end $$;
 
+-- Übung: eine vergangene Frage, bevorzugt eine, die der Spieler noch nicht geübt (und nicht gespielt) hat
+create or replace function herd.practice_next(p uuid) returns jsonb language plpgsql set search_path = herd as $$
+declare r record;
+begin
+  if p is null then raise exception 'no-player'; end if;
+  select s.day, s.idx, s.pos into r from schedule s
+    where s.day < today() and exists (select 1 from asked a where a.day = s.day and a.idx = s.idx and a.n > 0)
+    order by (exists (select 1 from practice_done d where d.player = p and d.day = s.day and d.idx = s.idx)
+              or exists (select 1 from plays pl where pl.player = p and pl.day = s.day and pl.idx = s.idx)), random()
+    limit 1;
+  if not found then raise exception 'no-practice'; end if;
+  return jsonb_build_object('day', r.day, 'idx', r.idx, 'question', (select text from questions where pos = r.pos), 'asked', asked_n(r.day, r.idx),
+    'available', (select count(*) from schedule s where s.day < today()));
+end $$;
+
+-- Übung: Antwort gegen den Endstand werten. Die Tafel des Tages bleibt unverändert.
+-- Die erste Antwort eines Spielers auf diese Frage zählt als Umfrage-Antwort für den nächsten Durchlauf der Frage.
+create or replace function herd.practice_answer(p uuid, d int, i int, txt text) returns jsonb language plpgsql set search_path = herd as $$
+declare ps int; res record; v int; mx int;
+begin
+  select pos into ps from schedule where day = d and idx = i;
+  if ps is null or d >= today() or p is null then raise exception 'not-shown'; end if;
+  select * into res from resolve(ps, txt, d, i);
+  if res.st = 1 then select n into v from tally where day = d and idx = i and key = res.canon; end if;
+  mx := top(d, i);
+  if res.st = 1 and not exists (select 1 from survey_done where player = p and pos = ps)
+     and not exists (select 1 from plays pl join schedule s on s.day = pl.day and s.idx = pl.idx where pl.player = p and s.pos = ps) then
+    insert into survey values (ps, res.canon, res.lbl, 1) on conflict (pos, key) do update set n = survey.n + 1;
+    insert into survey_done (player, pos, status) values (p, ps, 1);
+  end if;
+  insert into practice_done (player, day, idx) values (p, d, i) on conflict do nothing;
+  return jsonb_build_object('practice', true, 'day', d, 'idx', i, 'question', (select text from questions where pos = ps), 'asked', asked_n(d, i),
+    'outcome', (array['open', 'counted', 'empty', 'blocked'])[res.st + 1],
+    'answer', coalesce((select label from tally where day = d and idx = i and key = res.canon), res.lbl),
+    'votes', coalesce(v, 0), 'points', case when v is null then 0 else points(v, mx) end,
+    'board', board(d, i, case when v is not null then res.canon end));
+end $$;
+
 -- Öffentliche Schnittstelle
 create or replace function public.herd_state(player uuid default null) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.state(player) $$;
@@ -475,6 +515,10 @@ create or replace function public.herd_next(player uuid) returns jsonb language 
 $$ select herd.next(player) $$;
 create or replace function public.herd_answer(player uuid, day int, idx int, answer text) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.answer(player, day, idx, answer) $$;
+create or replace function public.herd_practice_next(player uuid) returns jsonb language sql security definer set search_path = '' as
+$$ select herd.practice_next(player) $$;
+create or replace function public.herd_practice_answer(player uuid, day int, idx int, answer text) returns jsonb language sql security definer set search_path = '' as
+$$ select herd.practice_answer(player, day, idx, answer) $$;
 create or replace function public.herd_survey_next(player uuid) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.survey_next(player) $$;
 create or replace function public.herd_survey_answer(player uuid, pos int, answer text) returns jsonb language sql security definer set search_path = '' as
@@ -482,6 +526,8 @@ $$ select herd.survey_answer(player, pos, answer) $$;
 
 revoke all on all functions in schema herd from public;
 revoke all on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text),
-  public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text) from public;
+  public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text),
+  public.herd_practice_next(uuid), public.herd_practice_answer(uuid, int, int, text) from public;
 grant execute on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text),
-  public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text) to anon, authenticated;
+  public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text),
+  public.herd_practice_next(uuid), public.herd_practice_answer(uuid, int, int, text) to anon, authenticated;
