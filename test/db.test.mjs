@@ -20,81 +20,83 @@ test('Fragenkatalog', async () => {
   assert.ok(await one('select min(c)::int >= 8 from (select count(*) c from herd.labels group by pos) x'));
 });
 test('Schreibweisen fallen zusammen', async () => {
-  for (const s of ['Nagel', 'einen Nagel', 'NÄGEL!', ' nagel ', 'Naegel']) assert.equal(await key(s), 'nagel', s);
-  assert.equal(await key('Zähne putzen'), await key('Zaehneputzen'));
-  assert.equal(await key('Straße'), await key('Strasse'));
-  assert.notEqual(await key('Ball'), await key('Nagel'));
+  for (const s of ['Nail', 'a nail', 'NAILS!', ' the nails ', 'nail']) assert.equal(await key(s), 'nail', s);
+  assert.equal(await key('Brush teeth'), await key('brushteeth'));
+  assert.equal(await key('Shepherd\'s pie'), await key('shepherds pie'));
+  assert.equal(await key('Fish & chips'), await key('fish and chips'));
+  for (const [a, b] of [['egg', 'eggs'], ['cake', 'cakes'], ['bee', 'bees'], ['tree', 'trees'], ['shoe', 'shoes']]) assert.equal(await key(a), await key(b), a);
+  assert.notEqual(await key('Ball'), await key('Nail'));
 });
 test('Beleidigungen zählen nicht, harmlose Wörter schon', async () => {
-  for (const s of ['du Hurensohn', 'F i c k']) assert.ok(await one('select herd.is_blocked($1)', [s]), s);
-  for (const s of ['Marsch', 'Minuten', 'Barsch', 'Zigarette', 'Niagara']) assert.ok(!(await one('select herd.is_blocked($1)', [s])), s);
+  for (const s of ['you cunt', 'c u n t', 'Faggot', 'fag', 'k y s']) assert.ok(await one('select herd.is_blocked($1)', [s]), s);
+  for (const s of ['Spice', 'Cumin', 'Scunthorpe', 'Grape', 'Niagara', 'Cocoon', 'Pakistan', 'Fagottino']) assert.ok(!(await one('select herd.is_blocked($1)', [s])), s);
 });
 test('Zähler und Punkte laufen mit, die eigene Stimme zählt', async () => {
   const [a, b, c, d] = [uuid(), uuid(), uuid(), uuid()];
   assert.equal((await next(a)).asked, 0);
-  assert.equal((await answer(a, 1, 0, 'Nagel')).points, 100);
+  assert.equal((await answer(a, 1, 0, 'Nail')).points, 100);
   assert.equal((await next(b)).asked, 1);
-  await answer(b, 1, 0, 'Ball'); await play(c, 'einen Ball');
+  await answer(b, 1, 0, 'Ball'); await play(c, 'a ball');
   assert.equal((await next(d)).asked, 3);
   assert.equal((await state(a)).results[0].points, 50);
   assert.equal((await state(b)).results[0].points, 100);
 });
 test('Tippfehler landen bei der bekannten Antwort', async () => {
-  assert.equal((await play(uuid(), 'Tepich')).answer, 'Teppich');
-  assert.equal((await play(uuid(), 'Schlagzeuk')).answer, 'Trommel');
+  assert.equal((await play(uuid(), 'Hammmer')).answer, 'Nail');
+  assert.equal((await play(uuid(), 'Punching bgs')).answer, 'Punching bag');
 });
 test('Gesperrtes zählt nicht', async () => {
-  assert.equal((await play(uuid(), 'meine Frau')).outcome, 'blocked');
+  assert.equal((await play(uuid(), 'my wife')).outcome, 'blocked');
   assert.equal((await next(uuid())).asked, 0);
 });
 test('Doppelt senden: erste Antwort gilt', async () => {
   const a = uuid(), q = await next(a);
-  await answer(a, q.day, q.idx, 'Nagel');
+  await answer(a, q.day, q.idx, 'Nail');
   const r = await answer(a, q.day, q.idx, 'Ball');
-  assert.equal(r.answer, 'Nagel'); assert.equal(r.asked, 1);
+  assert.equal(r.answer, 'Nail'); assert.equal(r.asked, 1);
 });
 test('Uhr läuft auf dem Server weiter', async () => {
   const a = uuid(), q = await next(a);
   await at(clock + 8000); assert.equal(Math.round((await next(a)).left), 12);
   await at(clock + 30000);
-  assert.equal((await answer(a, q.day, q.idx, 'Nagel')).outcome, 'empty');
+  assert.equal((await answer(a, q.day, q.idx, 'Nail')).outcome, 'empty');
   assert.equal((await next(a)).idx, 1);
 });
 test('Nicht gezeigte Frage kann man nicht beantworten', async () => {
-  await assert.rejects(answer(uuid(), 1, 0, 'Nagel'), /not-shown/);
+  await assert.rejects(answer(uuid(), 1, 0, 'Nail'), /not-shown/);
 });
 test('Unbekannte Antworten erst ab drei Stimmen sichtbar', async () => {
-  const seen = async () => (await play(uuid(), 'Ball')).board.some(r => r.label === 'Purzelbaum');
-  assert.ok((await play(uuid(), 'Purzelbaum')).board.some(r => r.mine)); await play(uuid(), 'purzelbaum');
-  assert.equal(await seen(), false); await play(uuid(), 'Purzelbaum'); assert.equal(await seen(), true);
+  const seen = async () => (await play(uuid(), 'Ball')).board.some(r => r.label === 'Cartwheel');
+  assert.ok((await play(uuid(), 'Cartwheel')).board.some(r => r.mine)); await play(uuid(), 'cartwheel');
+  assert.equal(await seen(), false); await play(uuid(), 'Cartwheel'); assert.equal(await seen(), true);
 });
 test('Eigene Antwort außerhalb der Tafel erscheint mit Platz', async () => {
-  for (const w of ['Nagel', 'Ball', 'Sahne', 'Ei', 'Trommel', 'Teppich', 'Holz']) { await play(uuid(), w); await play(uuid(), w); }
-  const b = (await play(uuid(), 'Purzelbaum')).board;
+  for (const w of ['Nail', 'Ball', 'Snooze', 'Drum', 'Punching bag', 'Gym', 'Jackpot']) { await play(uuid(), w); await play(uuid(), w); }
+  const b = (await play(uuid(), 'Cartwheel')).board;
   assert.equal(b.length, 7); assert.equal(b[6].mine, true); assert.equal(b[6].rank, 8);
 });
 test('Tageswechsel um Mitternacht Berlin, gestern endgültig, Serie', async () => {
   const a = uuid();
-  for (let i = 0; i < 5; i++) await play(a, 'Wasser');
+  for (let i = 0; i < 5; i++) await play(a, 'Water');
   let s = await state(a); assert.ok(s.done); assert.equal(s.streak, 1); assert.equal(s.sum, 500);
   await assert.rejects(next(a), /done/);
   await at(Date.parse('2026-12-15T22:59:59Z')); assert.equal(await one('select herd.today()'), 1);
   await at(Date.parse('2026-12-15T23:00:01Z')); assert.equal(await one('select herd.today()'), 2);
   await assert.rejects(answer(a, 1, 0, 'x'), /new-day/);
   s = await state(a); assert.equal(s.yesterday.sum, 500); assert.equal(s.started, false);
-  for (let i = 0; i < 5; i++) await play(a, 'Wasser');
+  for (let i = 0; i < 5; i++) await play(a, 'Water');
   assert.equal((await state(a)).streak, 2);
 });
 test('Zusammenlegen verschiebt Stimmen und gilt künftig', async () => {
   const a = uuid();
-  await play(a, 'Purzelbaum'); await play(uuid(), 'Ball');
-  await one(`select herd.merge(1, 1, 'Purzelbaum', 'Ball')`);
-  assert.equal((await play(uuid(), 'purzelbaum')).answer, 'Ball');
+  await play(a, 'Cartwheel'); await play(uuid(), 'Ball');
+  await one(`select herd.merge(1, 1, 'Cartwheel', 'Ball')`);
+  assert.equal((await play(uuid(), 'cartwheel')).answer, 'Ball');
   assert.equal((await state(a)).results[0].votes, 3);
 });
 test('Vergleich mit anderen ab zehn Spielern', async () => {
   const ps = Array.from({ length: 12 }, uuid);
-  for (const [k, p] of ps.entries()) for (let i = 0; i < 5; i++) await play(p, k < 11 ? 'Wasser' : '');
+  for (const [k, p] of ps.entries()) for (let i = 0; i < 5; i++) await play(p, k < 11 ? 'Water' : '');
   assert.equal((await state(ps[0])).betterThan, 8); assert.equal((await state(ps[11])).betterThan, 0);
 });
 test('Neue Spieler pro Anschluss begrenzt, auch ohne festgesetzte Uhr', async () => {

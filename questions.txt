@@ -1,115 +1,115 @@
-# Format: Frage, dann "=" mit Antwortgruppen (Gruppen mit ; getrennt, Schreibweisen mit ,).
-# Erste Schreibweise = Anzeige auf der Tafel. "!" = Antworten, die bei dieser Frage nicht zählen.
-# Fünf Fragen pro Tag, in dieser Reihenfolge. Neue Fragen immer UNTEN anhängen.
+# Format: question, then "=" with answer groups (groups separated by ;, spellings by ,).
+# First spelling = label on the board. "!" = answers that never count for this question.
+# Five questions per day, in this order. Only ever APPEND new questions at the bottom.
 
-Nenne etwas, das man schlägt.
-= Nagel, Nägel, Hammer; Ball, Tennisball, Golfball; Sahne, Schlagsahne; Ei, Eier, Eischnee, Eiweiß; Boxsack, Sandsack; Trommel, Schlagzeug, Pauke; Teppich; Gegner; Rekord; Holz; Alarm; Fliege, Mücke; Uhr, Stunde; Schnitzel, Fleisch
-! Frau, Frauen, Ehefrau, Kind, Kinder, Mann, Mutter, Freundin, Hund, Tiere, Menschen, Ausländer
-Nenne etwas, das man morgens als Erstes macht.
-= Aufstehen; Kaffee trinken, Kaffee, Kaffee machen, Kaffee kochen; Zähne putzen; Aufs Klo gehen, Klo, Toilette, Toilette gehen, Pinkeln, WC, Pipi; Duschen; Aufs Handy schauen, Handy, Handy checken, Handy gucken; Wecker ausmachen, Wecker, Wecker ausschalten; Augen öffnen, Augen aufmachen; Strecken, Gähnen; Frühstücken, Frühstück
-Nenne ein Tier, das man im Zoo zuerst besucht.
-= Elefant; Löwe; Affe, Gorilla, Schimpanse; Giraffe; Pinguin; Tiger; Eisbär; Bär; Panda, Pandabär; Zebra; Robbe, Seehund, Seelöwe; Flamingo
-Nenne etwas, das man im Kühlschrank hat.
-= Milch; Butter; Käse; Wurst, Aufschnitt; Eier, Ei; Joghurt; Bier; Wasser; Ketchup; Senf; Gemüse; Marmelade; Licht
-Nenne einen Grund, warum man zu spät kommt.
-= Verschlafen; Stau, Verkehr, im Stau; Bahn, Bahn verspätet, Zug, Zugverspätung, Deutsche Bahn, Verspätung, Bus verpasst, Bus, Bahn verpasst; Kinder, Kind; Schlüssel verlegt, Schlüssel, Schlüssel gesucht; Wetter, Schnee; Parkplatz, Parkplatzsuche; Trödeln, getrödelt
+Name something people hit.
+= Nail, Nails, Hammer; Ball, Tennis ball, Golf ball, Baseball; Snooze, Snooze button, Alarm, Alarm clock; Drum, Drums, Drum kit; Punching bag, Punchbag, Boxing bag, Bag; The gym, Gym; Rock bottom; Jackpot; Target; Piñata, Pinata; Wall; Brakes, The brakes; Button; Road, The road; Sack, The sack, Hay, The hay
+! Wife, Women, Woman, Kids, Child, Children, Kid, Girlfriend, Husband, Dog, Animals, People, Partner
+Name the first thing you do in the morning.
+= Wake up, Get up, Waking up; Coffee, Drink coffee, Make coffee; Check phone, Phone, Look at phone, Check my phone; Bathroom, Pee, Toilet, Go to the bathroom, Loo, Wee; Brush teeth, Brush my teeth, Teeth; Shower, Take a shower; Snooze, Hit snooze; Stretch, Yawn; Breakfast, Eat breakfast; Open eyes, Open my eyes; Turn off alarm, Alarm
+Name an animal you'd visit first at the zoo.
+= Lion, Lions; Elephant; Monkey, Monkeys, Gorilla, Chimp, Chimpanzee, Ape; Giraffe; Penguin, Penguins; Tiger; Panda; Bear; Polar bear; Zebra; Sea lion, Seal, Seals; Flamingo; Hippo, Hippopotamus; Snake, Reptiles
+Name something you always find in a fridge.
+= Milk; Butter; Cheese; Eggs, Egg; Beer; Water; Ketchup; Mustard; Yogurt, Yoghurt; Juice, Orange juice; Leftovers; Mayo, Mayonnaise; Ham, Meat; Vegetables, Veggies; Light, A light; Wine
+Name an excuse for being late.
+= Traffic, Stuck in traffic; Overslept, Slept in, Alarm didn't go off; Train, Train delay, Bus, Missed the bus, Public transport, Delays; Kids, The kids; Lost keys, Keys, Couldn't find keys; Weather, Snow, Rain; Parking; Car trouble, Car broke down, Flat tyre, Flat tire; Dog, The dog; Got lost, Lost
 
-Nenne etwas, das man in den Urlaub mitnimmt.
-= Koffer; Sonnencreme, Sonnenmilch; Badehose, Bikini, Badeanzug, Badesachen; Reisepass, Pass, Ausweis, Personalausweis; Zahnbürste; Buch; Handy; Geld; Kleidung, Klamotten; Sonnenbrille; Kamera; Handtuch; Familie; Ladekabel, Ladegerät
-Nenne etwas, das klebt.
-= Kleber, Klebstoff, Uhu, Sekundenkleber; Honig; Kaugummi; Tesafilm, Tesa, Klebeband, Klebestreifen; Leim; Pflaster; Harz; Zucker, Zuckerwatte; Marmelade; Aufkleber, Sticker; Briefmarke
-Nenne einen Pizzabelag.
-= Salami; Käse, Mozzarella; Schinken; Pilze, Champignons; Thunfisch; Ananas, Hawaii; Tomate, Tomatensoße; Paprika; Oliven; Zwiebeln; Peperoni; Spinat; Rucola; Sardellen
-Nenne etwas, das man verliert.
-= Schlüssel; Geld, Geldbeutel, Portemonnaie, Geldbörse, Portmonee; Haare; Handy; Spiel, Wette; Nerven, Geduld; Zähne, Zahn; Regenschirm, Schirm; Socke; Gewicht; Verstand; Zeit; Handschuh; Job, Arbeit
-Nenne etwas, das Nachbarn nervt.
-= Lärm, Laute Musik, Musik, Lautstärke, Krach; Bohren, Bohrmaschine, Bohren am Sonntag, Hämmern; Party, Partys, Feiern; Hundegebell, Hund, Bellen; Rasenmähen, Rasenmäher, Laubbläser; Kinder, Kindergeschrei; Grillen, Rauch; Müll; Streit; Trampeln
+Name something you pack for a holiday.
+= Suitcase; Sunscreen, Sun cream, Suncream; Swimsuit, Swimwear, Bikini, Trunks, Swimming costume; Passport; Toothbrush; Book; Phone; Charger, Phone charger; Money, Cash; Clothes; Sunglasses; Camera; Towel; Underwear, Pants, Socks
+Name something sticky.
+= Glue, Superglue; Honey; Gum, Chewing gum, Bubble gum; Tape, Sticky tape, Duct tape, Sellotape, Scotch tape; Syrup, Maple syrup; Jam; Candy, Sweets, Lollipop; Sap, Tree sap; Toffee, Caramel; Plaster, Band-aid, Bandaid; Sticker, Stickers; Slime; Peanut butter
+Name a pizza topping.
+= Pepperoni; Cheese, Mozzarella, Extra cheese; Mushrooms, Mushroom; Pineapple; Ham; Olives, Olive; Onions, Onion; Peppers, Pepper, Bell pepper; Sausage; Anchovies; Bacon; Chicken; Jalapeños, Jalapenos, Jalapeno; Tomato, Tomatoes; Spinach
+Name something people lose all the time.
+= Keys; Phone; Wallet, Purse; Glasses, Sunglasses; Socks, Sock, Odd sock; Remote, TV remote, Remote control; Umbrella; Hair; Patience, Temper; Money; Pen, Pens; Earbuds, Airpods, Headphones; Hair tie, Hair ties, Bobble; Mind; Track of time, Time
+Name something that annoys neighbours.
+= Noise, Loud music, Music; Barking, Barking dog, Dog, Dogs; Parties, Party; Drilling, DIY, Building work, Renovations; Lawn mower, Mowing, Leaf blower; Kids, Children, Screaming kids; Parking, Parked cars, Car; Bins, Rubbish, Trash, Garbage; Smoke, Smoking, BBQ, Barbecue; Trees, Hedges, Overgrown hedge; Arguing, Fighting, Shouting
 
-Nenne etwas, das man nur im Winter macht.
-= Ski fahren, Skifahren, Skilaufen; Schlitten fahren, Rodeln, Schlitten; Schneemann bauen, Schneemann; Schneeballschlacht; Schlittschuh laufen, Eislaufen; Snowboarden; Glühwein trinken, Glühwein; Schnee schippen, Schnee räumen, Schneeschippen; Plätzchen backen, Kekse backen; Heizen; Weihnachten feiern, Weihnachten; Frieren
-Nenne etwas, das man im Büro findet.
-= Computer, PC, Laptop, Rechner; Stift, Kugelschreiber, Kuli; Schreibtisch, Tisch; Drucker; Papier; Kaffeemaschine, Kaffee; Stuhl, Bürostuhl; Telefon; Kollegen; Tacker, Locher; Ordner; Büroklammer
-Nenne ein Wort, das man mit Italien verbindet.
-= Pizza; Pasta, Nudeln, Spaghetti; Rom; Eis, Gelato; Sonne; Urlaub; Wein; Meer, Strand; Mafia; Espresso, Kaffee, Cappuccino; Amore, Liebe; Venedig; Gardasee
-Nenne etwas, das rot ist.
-= Blut; Tomate; Rose; Erdbeere; Feuerwehr, Feuerwehrauto; Ampel; Apfel; Herz; Feuer; Kirsche; Ferrari; Lippenstift; Wein, Rotwein; Stoppschild; Marienkäfer
-Nenne etwas, wofür man nie genug Zeit hat.
-= Schlafen, Schlaf; Familie, Kinder; Sport; Freunde; Aufräumen, Putzen, Haushalt; Lesen; Hobbys, Hobby; Urlaub, Reisen; Sich selbst, mich, mich selbst; Entspannen, Ausruhen; Arbeit; Kochen; Liebe
+Name something you only do in winter.
+= Ski, Skiing, Go skiing; Sledding, Sledging, Sled, Sledge, Tobogganing; Build a snowman, Snowman; Snowball fight, Snowballs; Ice skate, Ice skating, Skating; Snowboard, Snowboarding; Shovel snow, Shovelling snow, Shoveling snow; Drink hot chocolate, Hot chocolate; Wear a coat, Coat, Wear gloves, Scarf; Christmas, Celebrate Christmas; Turn on the heating, Heating; Scrape the windscreen, Scrape ice, De-ice the car
+Name something you find in every office.
+= Computer, Computers, PC, Laptop; Desk, Desks; Chair, Office chair; Printer; Paper; Coffee machine, Coffee, Kettle; Pen, Pens; Phone, Telephone; Stapler; Coworkers, Colleagues, People; Water cooler; Plant, Plants; Boss; Paperclips, Paper clip
+Name a word you associate with Italy.
+= Pizza; Pasta, Spaghetti; Rome; Gelato, Ice cream; Wine; Venice; Mafia; Football, Soccer; Coffee, Espresso, Cappuccino; Sun, Sunshine; Love, Romance, Amore; Fashion; Colosseum; Ferrari; Leaning tower, Pisa
+Name something red.
+= Apple; Blood; Rose, Roses; Strawberry; Fire truck, Fire engine; Stop sign; Tomato; Heart; Cherry; Fire; Lipstick; Ferrari; Ladybug, Ladybird; Santa, Father Christmas; Traffic light, Stop light; Post box, Postbox, Mailbox
+Name something you never have enough time for.
+= Sleep, Sleeping; Family; Exercise, Gym, Working out, Sport; Friends; Reading, Books; Hobbies, Hobby; Cleaning, Housework, Chores; Holidays, Vacation, Travel; Myself, Me, Me time; Relaxing, Rest; Cooking; Love, Dating; Work
 
-Nenne etwas, das man an der Kasse vergisst.
-= Geld, Bargeld, Geldbeutel, Portemonnaie, Geldbörse, Portmonee; Tüte, Tasche, Einkaufstasche, Beutel; Karte, EC-Karte, Bankkarte; PIN, Geheimzahl; Payback, Paybackkarte, Payback-Karte; Kassenbon, Bon, Kassenzettel; Pfandbon, Pfand; Wechselgeld; Milch; Danke sagen
-Nenne etwas, das laut ist.
-= Musik; Flugzeug; Kinder, Kind, Baby; Presslufthammer; Konzert; Motorrad; Trommel, Schlagzeug; Donner, Gewitter; Sirene; Bohrmaschine; Auto; Zug; Feuerwerk, Böller; Schreien
-Nenne ein typisch deutsches Gericht.
-= Schnitzel; Bratwurst, Wurst; Currywurst; Sauerkraut; Schweinebraten, Braten; Sauerbraten; Kartoffelsalat; Kartoffeln; Rouladen; Eisbein, Schweinshaxe, Haxe; Königsberger Klopse; Käsespätzle, Spätzle; Döner; Knödel, Klöße; Grünkohl
-Nenne etwas, das man heimlich macht.
-= Naschen, Süßigkeiten essen, Schokolade essen; Rauchen; Fremdgehen, Affäre; Furzen, Pupsen; Popeln, Nasebohren, in der Nase bohren; Trinken; Lauschen; Lästern; Geschenke kaufen; Weinen; Singen
-Nenne etwas, das man im Auto dabei hat.
-= Warndreieck; Verbandskasten, Erste-Hilfe-Kasten; Führerschein; Warnweste; Eiskratzer; Ersatzrad, Reserverad; Wasser; Sonnenbrille; Parkscheibe; Taschentücher; Müll; Handy; Papiere, Fahrzeugschein; Navi; Radio
+Name something people forget at the supermarket.
+= Bags, Shopping bags, Bag; Milk; Wallet, Purse, Money; Shopping list, List; Bread; Eggs; Card, Bank card, Loyalty card; Receipt; Change; Toilet paper, Loo roll, Toilet roll; Car, Where they parked; Kids, Child
+Name something loud.
+= Music; Plane, Airplane, Aeroplane, Jet; Baby, Babies, Crying baby; Kids, Children; Thunder; Fireworks; Concert; Motorbike, Motorcycle; Siren, Ambulance, Police siren; Train; Drums; Alarm, Alarm clock; Jackhammer, Drill; Lion, Roar; Truck, Lorry
+Name a typical British dish.
+= Fish and chips, Fish n chips, Fish & chips; Roast dinner, Sunday roast, Roast; Full English, English breakfast, Fry up; Bangers and mash, Sausage and mash; Shepherd's pie, Cottage pie; Beans on toast; Pie, Steak pie, Pie and mash; Yorkshire pudding, Yorkshires; Toad in the hole; Scone, Scones; Haggis; Curry, Tikka masala, Chicken tikka masala; Sandwich, Chip butty
+Name something people do in secret.
+= Eat, Snack, Eat chocolate, Eat sweets; Smoke, Smoking; Cheat, Affair; Fart; Pick nose, Pick their nose, Nose picking; Drink; Cry; Sing, Sing in the shower; Gossip; Shop, Online shopping; Dance; Read diary, Snoop
+Name something you keep in your car.
+= Sunglasses; Phone charger, Charger, Cable; Tissues; Water, Water bottle; First aid kit; Spare tyre, Spare tire, Spare wheel; Umbrella; Ice scraper, Scraper; Change, Coins, Money; Snacks; Rubbish, Trash, Wrappers; Jacket, Coat, Blanket; Jump leads, Jumper cables; Map; Air freshener
 
-Nenne etwas, das man mit den Händen isst.
-= Pizza; Burger, Hamburger; Pommes; Döner; Brot, Brötchen; Chips; Hähnchen, Chicken Wings, Hähnchenkeule; Obst, Apfel, Banane; Sandwich; Eis; Tacos; Sushi
-Nenne etwas, das Kinder nicht gern essen.
-= Spinat; Brokkoli; Gemüse; Rosenkohl; Fisch; Salat; Pilze; Zwiebeln; Oliven; Leber; Spargel; Blumenkohl
-Nenne einen Beruf, vor dem man Respekt hat.
-= Arzt, Ärztin, Chirurg; Feuerwehrmann, Feuerwehr, Feuerwehrfrau; Polizist, Polizei, Polizistin; Krankenschwester, Pfleger, Krankenpfleger, Pflegekraft, Altenpfleger; Lehrer, Lehrerin; Pilot; Soldat; Richter; Erzieher, Erzieherin; Müllmann; Sanitäter, Notarzt; Dachdecker
-Nenne etwas, das man beim Fernsehen macht.
-= Essen, Snacken, Naschen; Chips essen, Chips; Einschlafen, Schlafen; Aufs Handy schauen, Handy; Liegen, auf dem Sofa liegen, Chillen; Kuscheln; Trinken; Bügeln; Stricken; Reden; Umschalten, Zappen
-Nenne etwas, das man aufschiebt.
-= Steuererklärung, Steuer; Putzen, Aufräumen, Hausputz; Arzttermin, Arzt, Zahnarzt, Arztbesuch; Hausaufgaben; Sport; Arbeit; Abwasch, Abwaschen, Spülen; Bügeln; Diät, Abnehmen; Termine; Aufstehen; Wäsche
+Name something you eat with your hands.
+= Pizza; Burger, Hamburger; Fries, Chips; Sandwich; Chicken wings, Wings, Chicken; Hot dog; Apple, Fruit, Banana; Tacos, Taco; Crisps, Chips and dip; Popcorn; Ribs; Corn, Corn on the cob; Sushi; Cookies, Biscuits
+Name a food kids hate.
+= Broccoli; Sprouts, Brussels sprouts; Spinach; Vegetables, Veg, Veggies; Peas; Fish; Mushrooms; Liver; Cabbage; Onions; Olives; Cauliflower; Carrots; Salad; Tomatoes
+Name a job people respect.
+= Doctor, Doctors, Surgeon; Nurse, Nurses; Firefighter, Fireman, Firemen; Teacher, Teachers; Police, Police officer, Policeman, Cop; Soldier, Military, Army; Paramedic; Pilot; Judge; Scientist; Lawyer; Carer, Care worker; Farmer; Bin man, Garbage collector, Binman
+Name something you do while watching TV.
+= Eat, Snack, Snacking, Eating; Sleep, Fall asleep, Nap; Phone, Scroll, Check phone, On my phone; Drink; Talk, Chat; Cuddle; Knit, Knitting; Iron, Ironing; Fold laundry, Laundry; Exercise; Relax, Chill, Lie on the sofa; Change channel, Channel surf, Flick through channels
+Name something people put off.
+= Taxes, Tax return, Paperwork; Cleaning, Housework, Chores; Dentist, Doctor, Dentist appointment; Homework; Exercise, Gym, Diet; Work; Laundry, Washing; Dishes, Washing up; Ironing; Calling mum, Calling mom, Phone calls; Bills; Getting up, Waking up
 
-Nenne etwas, das ein Loch hat.
-= Käse, Schweizer Käse; Donut; Socke, Strumpf; Golfplatz; Nadel; Sieb; Hose; Knopf; Ring; Straße, Schlagloch; Wand; Zahn; Flöte; Bagel; Lochkarte, Locher; Reifen
-! Arsch, Arschloch, Po, Popo, Vagina
-Nenne etwas, das man bei Regen braucht.
-= Regenschirm, Schirm; Regenjacke, Jacke; Gummistiefel, Stiefel; Regenmantel; Auto; Dach; Mütze, Kapuze; Scheibenwischer; Handtuch; Gute Laune; Tee
-Nenne eine Sportart, die man gern im Fernsehen schaut.
-= Fußball; Tennis; Formel 1, Formel Eins; Biathlon; Skispringen; Handball; Boxen; Basketball; American Football, Football, NFL; Darts, Dart; Eishockey; Leichtathletik; Turnen; Radsport, Tour de France
-Nenne etwas, das in jede Handtasche gehört.
-= Lippenstift, Lippenpflegestift, Labello; Taschentücher, Tempo; Geldbeutel, Portemonnaie, Geldbörse, Geld, Portmonee; Handy; Schlüssel; Spiegel; Kaugummi; Tampon; Handcreme; Stift; Pflaster; Parfüm; Schminke, Make-up
-Nenne etwas, das man nicht leihen sollte.
-= Zahnbürste; Geld; Unterwäsche, Unterhose; Auto; Handy; Partner, Frau, Mann; Bücher, Buch; Zeit; Kleidung; Rasierer; Werkzeug
+Name something with a hole in it.
+= Donut, Doughnut; Cheese, Swiss cheese; Sock, Socks; Bagel; Golf course, Golf; Needle; Ring; Button; Jeans; Polo, Polo mint, Cheerio; Bucket; Straw; Hose; Tyre, Tire; Sieve, Colander
+! Arse, Ass, Butt, Bum, Vagina
+Name something you need when it rains.
+= Umbrella, Brolly; Raincoat, Coat, Jacket, Rain jacket; Wellies, Wellington boots, Rain boots, Boots; Hood; Car; Roof, Shelter; Windscreen wipers, Wipers, Windshield wipers; Towel; Poncho; Hat; Tea; Patience
+Name a sport people love to watch on TV.
+= Football, Soccer; Tennis, Wimbledon; Formula 1, F1, Formula One; Rugby; Cricket; American football, NFL; Basketball, NBA; Golf; Boxing; Darts; Snooker; Baseball; Ice hockey, Hockey; Olympics, Athletics
+Name something everyone has in their handbag.
+= Lipstick, Lip balm, Lip gloss, Chapstick; Tissues; Purse, Wallet; Phone; Keys; Mirror; Gum, Chewing gum; Pen; Hand cream; Tampons, Tampon, Pads; Hand sanitiser, Hand sanitizer; Makeup, Make up; Hairbrush, Comb; Snacks
+Name something you should never lend.
+= Toothbrush; Money, Cash; Car; Underwear, Pants, Knickers; Phone; Partner, Wife, Husband, Girlfriend, Boyfriend; Books, Book; Clothes; Razor; Password, Passwords; Tools; Credit card, Card
 
-Nenne etwas, das auf jeder Party fehlt, wenn es fehlt.
-= Musik; Alkohol, Bier; Getränke; Gäste, Leute, Freunde; Essen, Snacks, Chips; Gute Laune, Stimmung; Eiswürfel, Eis; Kuchen; DJ; Deko, Luftballons
-Nenne etwas, das man an einem Sonntag macht.
-= Ausschlafen, Schlafen; Tatort schauen, Tatort, Fernsehen, Netflix; Brunchen, Frühstücken, Brunch; Spazieren gehen, Spaziergang, Spazieren; Kuchen essen, Kaffee und Kuchen; Nichts, Nichts tun, Faulenzen, Chillen, Ausruhen, Entspannen; Kirche, in die Kirche gehen; Familie besuchen, Familie; Sport; Kochen; Brötchen holen
-Nenne ein Geräusch, das man hasst.
-= Wecker; Kreide auf Tafel, Kreide, Tafel, Fingernägel auf Tafel, quietschende Kreide, Tafel kratzen; Schmatzen; Bohrer, Zahnarztbohrer, Zahnarzt, Bohren, Bohrmaschine; Schnarchen; Quietschen; Mücke, Mückensummen; Schreien, Babygeschrei, Kindergeschrei; Sirene; Laubbläser; Styropor; Kratzen
-Nenne etwas, das man im Schwimmbad sieht.
-= Wasser; Rutsche; Bademeister; Badehose, Bikini, Badeanzug; Kinder; Becken, Schwimmbecken; Handtuch; Sprungturm, Sprungbrett; Pommes; Schwimmer; Schwimmflügel; Umkleide; Menschen
-Nenne etwas, das man faltet.
-= Papier; Wäsche, Kleidung, T-Shirt, Klamotten; Handtuch; Brief; Serviette; Hände; Zeitung; Origami, Papierflieger; Karte, Landkarte; Decke; Bettwäsche
+Name something every party needs.
+= Music; Drinks, Booze, Alcohol, Beer; Food, Snacks, Crisps, Nibbles; People, Guests, Friends; Cake; Balloons, Decorations; Ice; Speaker, Speakers; DJ; Games; Good vibes, Atmosphere, Fun; Dancing, Dance floor
+Name something people do on a Sunday.
+= Sleep in, Lie in, Sleep; Roast, Sunday roast, Roast dinner; Church, Go to church; Relax, Chill, Rest, Nothing; Walk, Go for a walk; Brunch, Breakfast; Visit family, Family, See family; Watch TV, TV, Netflix; Football, Watch football; Clean, Cleaning, Laundry; Read, Read the paper, Newspaper; Garden, Gardening
+Name a noise you hate.
+= Nails on a chalkboard, Chalkboard, Fingernails on a chalkboard; Alarm, Alarm clock; Chewing, Loud chewing, Eating noises; Snoring; Dentist drill, Drill, Drilling; Crying, Baby crying, Screaming; Mosquito, Buzzing; Siren; Squeaking, Squeak; Polystyrene, Styrofoam; Dripping tap, Dripping; Leaf blower; Sniffing
+Name something you see at a swimming pool.
+= Water; Lifeguard; Slide, Water slide, Flume; Swimmers, People; Diving board; Kids, Children; Towels, Towel; Goggles; Swimsuit, Swimsuits, Swimming costume, Trunks; Armbands, Floaties, Float; Lanes, Lane ropes; Chlorine; Changing rooms; Plasters, Band-aids
+Name something you fold.
+= Clothes, T-shirt, Shirt; Laundry, Washing; Paper; Towel, Towels; Napkin, Serviette; Letter; Map; Arms; Hands; Origami, Paper plane; Blanket; Sheets, Bed sheets; Chair, Deck chair; Cards, Poker
 
-Nenne etwas, das man auf dem Weihnachtsmarkt kauft.
-= Glühwein; Gebrannte Mandeln, Mandeln; Lebkuchen, Lebkuchenherz; Bratwurst, Wurst; Kerzen; Crêpe, Crepes; Christbaumkugeln, Weihnachtskugeln, Kugeln; Schmuck; Maronen; Mütze; Geschenke; Punsch, Kinderpunsch; Schokofrüchte, Schokoapfel
-Nenne etwas, das klein und teuer ist.
-= Diamant; Ring, Ehering, Verlobungsring; Schmuck; Uhr, Rolex; Handy, iPhone; Gold; Trüffel; Parfüm; Kaviar; AirPods, Kopfhörer; Safran; Wohnung; Edelstein
-Nenne etwas, das man sagt, wenn das Telefon klingelt.
-= Hallo; Ja, Ja bitte; Name, Nachname, seinen Namen; Wer ist da, Wer ist dran; Geh mal ran, Geh ran, Telefon; Guten Tag; Moment; Nicht schon wieder, Wer ist das denn; Scheiße, Mist
-Nenne etwas, das grün ist.
-= Gras, Wiese, Rasen; Baum; Frosch; Blatt, Blätter; Ampel; Gurke; Apfel; Salat; Klee, Kleeblatt; Spinat; Pflanze; Die Grünen, Grünen; Krokodil; Kaktus; Wald
-Nenne etwas, worüber Paare streiten.
-= Geld; Haushalt, Putzen, Aufräumen, Abwasch; Kinder, Erziehung; Eifersucht; Essen, Was essen wir; Fernsehprogramm, Fernbedienung, Fernsehen; Schwiegermutter, Schwiegereltern; Zahnpasta, Zahnpastatube; Klodeckel, Klobrille, Toilettendeckel; Sex; Urlaub; Handy; Kleinigkeiten, Nichts; Müll
+Name something you buy at a Christmas market.
+= Mulled wine, Glühwein, Gluhwein; Gingerbread; Ornaments, Baubles, Decorations; Sausage, Bratwurst, Hot dog; Candles; Roasted nuts, Nuts, Almonds, Chestnuts; Crepes, Crepe; Gifts, Presents; Hot chocolate; Hat, Scarf; Jewellery, Jewelry; Fudge; Cheese; Toys
+Name something small but expensive.
+= Diamond, Diamonds; Ring, Engagement ring, Wedding ring; Watch, Rolex; Jewellery, Jewelry; Gold; Phone, iPhone; Perfume; Caviar; Truffle, Truffles; Saffron; Airpods, Earbuds; Memory card, SD card; Stamp; Ink, Printer ink
+Name something people say when the phone rings.
+= Hello, Hi; Who is it, Who's that, Who is that; Answer it, Get that, Can you get that; Not again, Ugh; Yes; Hold on, One sec, Hang on; Speaking; Ignore it, Don't answer; Their name, Name; Good morning
+Name something green.
+= Grass; Tree, Trees, Leaves, Leaf; Frog; Broccoli; Lime; Cucumber; Apple, Green apple; Money, Dollar; Lettuce, Salad; Shrek; Hulk, The Hulk; Traffic light, Go; Peas; Clover, Shamrock; Envy, Jealousy
+Name something couples argue about.
+= Money; Chores, Housework, Cleaning, Dishes; Kids, Children, Parenting; In-laws, Mother in law; Remote, TV, What to watch; Food, What to eat, Dinner; Jealousy; Toilet seat, Loo seat; Phone, Phones; Sex; Holidays, Vacation; Nothing, Everything; Time, Being late; Toothpaste
 
-Nenne etwas, das man im Bett macht.
-= Schlafen; Sex; Kuscheln; Lesen; Fernsehen, Netflix, Serien schauen; Träumen; Aufs Handy schauen, Handy; Liegen; Frühstücken, Essen; Schnarchen; Ausruhen
-Nenne etwas, das schnell kaputtgeht.
-= Glas, Gläser; Handy, Handydisplay, Display; Ei, Eier; Spielzeug; Socken; Strumpfhose; Porzellan, Geschirr, Teller, Vase; Regenschirm; Kopfhörer; Ladekabel; Drucker; Herz; Beziehung; Glühbirne
-Nenne etwas, das man mit Berlin verbindet.
-= Brandenburger Tor; Fernsehturm, Alex, Alexanderplatz; Hauptstadt; Mauer, Berliner Mauer; Döner; Currywurst; Bär; Party, Clubs, Berghain, Techno; Reichstag, Bundestag; Berliner, Pfannkuchen; Hertha, Hertha BSC; Kreuzberg; Dreck
-Nenne etwas, das man nie freiwillig macht.
-= Putzen, Klo putzen; Steuererklärung, Steuern zahlen, Steuern; Zahnarzt, zum Zahnarzt gehen; Arbeiten; Früh aufstehen, Aufstehen; Bügeln; Bungee-Jumping, Bungee; Abwaschen, Abwasch; Sterben; Aufräumen; Sport, Joggen; Hausaufgaben
-Nenne etwas, das in jeder Küche steht.
-= Herd, Ofen, Backofen; Kühlschrank; Spüle, Spülbecken; Tisch; Kaffeemaschine; Wasserkocher; Topf, Töpfe; Mikrowelle; Toaster; Spülmaschine, Geschirrspüler; Salz; Messer; Mülleimer
+Name something you do in bed.
+= Sleep; Read; Sex; Cuddle; Watch TV, Netflix, Watch Netflix; Scroll, Phone, Check phone; Dream; Snore; Eat, Breakfast in bed; Think; Rest, Relax; Talk; Toss and turn
+Name something that breaks easily.
+= Glass, Glasses; Phone, Phone screen, Screen; Egg, Eggs; Heart; Plate, Plates, Dishes; Bones, Bone; Promise, Promises; Toys; Vase; Mirror; Nails, Fingernail; Chargers, Charger, Cable; Umbrella; Window; Pencil, Pencil lead
+Name something you associate with London.
+= Big Ben; Red bus, Bus, Double decker, Buses; Rain; Tower Bridge, London Bridge; The Queen, The King, Royals, Royal family, Queen, King; Buckingham Palace, Palace; Tea; Underground, Tube, The Tube; Fog; London Eye; Black cab, Taxi; Phone box, Telephone box; Thames; Fish and chips; Expensive
+Name something nobody does willingly.
+= Taxes, Pay taxes, Tax return; Clean the toilet, Cleaning, Clean; Dentist, Go to the dentist; Get up early, Wake up early, Early mornings; Ironing; Exercise, Run, Running; Work; Dishes, Washing up; Laundry; Die, Dying; Queue, Queueing; Diet
+Name something in every kitchen.
+= Fridge, Refrigerator; Oven, Cooker, Stove; Sink; Kettle; Microwave; Toaster; Knife, Knives; Table; Pots, Pans, Pot, Pan; Dishwasher; Salt; Kitchen roll, Paper towels; Bin, Trash can; Spoon, Cutlery
 
-Nenne einen Vorsatz fürs neue Jahr.
-= Abnehmen, Diät, weniger wiegen; Mehr Sport, Sport, Sport machen, Sport treiben; Nicht mehr rauchen, Rauchen aufhören, mit dem Rauchen aufhören, Rauchen; Gesünder essen, gesund essen, gesunde Ernährung, Gesünder leben; Weniger Alkohol, kein Alkohol, weniger trinken, Alkohol; Sparen, Geld sparen; Weniger Handy; Mehr Zeit für Familie, mehr Zeit mit Familie; Weniger Stress; Weniger arbeiten; Keine Vorsätze, Keinen, Nichts; Mehr lesen
-Nenne etwas, das man zweimal im Leben macht.
-= Heiraten; Kinder kriegen, Kinder bekommen, Kind bekommen; Umziehen, Umzug; Haus bauen, Haus kaufen; Auto kaufen; Führerschein; Laufen lernen; Windeln tragen, Windeln; Scheidung, sich scheiden lassen; Zähne bekommen, Zähne verlieren
-Nenne etwas, das man im Hotel mitgehen lässt.
-= Handtuch; Bademantel; Shampoo, Duschgel; Seife; Kugelschreiber, Stift, Kuli; Hausschuhe, Badeschuhe, Slipper, Schlappen; Kosmetik, Pflegeprodukte; Kleiderbügel; Schokolade; Nähset; Teebeutel, Kaffeekapseln; Klopapier; Nichts; Schlüssel, Zimmerkarte
-Nenne ein Tier, das man nicht im Haus haben will.
-= Spinne; Ratte; Maus; Schlange; Kakerlake; Mücke; Ameise; Silberfisch, Silberfischchen; Wespe; Marder; Waschbär; Motte; Floh; Krokodil; Löwe
-Nenne etwas, das man nach dem dritten Bier macht.
-= Viertes Bier trinken, noch ein Bier, viertes Bier, weitertrinken, noch eins trinken, noch eins, weiter trinken; Aufs Klo gehen, Klo, Pinkeln, Toilette, Pipi; Tanzen; Singen, Karaoke; Lallen; Schlafen; Nach Hause gehen; Taxi rufen, Taxi nehmen, Taxi; Lachen; Reden, Labern; Döner essen, Döner; Ex schreiben, Ex anrufen, der Ex schreiben; Torkeln; Kotzen
+Name a New Year's resolution.
+= Lose weight, Diet, Weight loss; Exercise, Gym, Get fit, Work out, Go to the gym; Quit smoking, Stop smoking; Eat healthy, Eat healthier, Healthy eating; Drink less, Dry January, Stop drinking, Less alcohol; Save money, Save; Read more; Less phone, Less screen time; Travel more, Travel; Sleep more, Sleep; Be happier, Be kind, Be nicer; Nothing, None
+Name something people do twice in their life.
+= Get married, Marry, Marriage, Wedding; Divorce; Move house, Move, Moving; Buy a house, House; Have kids, Have a baby, Kids; Buy a car; Learn to walk, Walk; Wear nappies, Nappies, Diapers; Lose teeth, Teeth; Retire; Change career, Change jobs
+Name something people take from a hotel room.
+= Towel, Towels; Robe, Bathrobe, Dressing gown; Shampoo; Soap; Toiletries, Mini bottles; Pen, Pens; Slippers; Tea bags, Tea, Coffee; Hangers, Coat hangers; Chocolate, Mints; Notepad, Paper; Key card, Key; Sewing kit; Pillow; Nothing
+Name an animal you don't want in your house.
+= Spider, Spiders; Mouse, Mice; Rat, Rats; Snake, Snakes; Cockroach, Cockroaches, Roach, Roaches; Wasp, Wasps, Bee, Bees; Ants, Ant; Bat, Bats; Fly, Flies; Mosquito; Squirrel; Raccoon; Fox; Bedbugs, Bed bugs; Moth, Moths
+Name something people do after a few drinks.
+= Dance, Dancing; Sing, Karaoke; Text their ex, Text ex, Call ex, Drunk text; Pee, Toilet, Bathroom; Eat, Kebab, Takeaway, Pizza, Late night food; Fall over, Fall; Laugh; Fight; Sleep, Fall asleep, Pass out; Get a taxi, Taxi, Uber, Go home; Drink more, Another drink, Order another; Throw up, Puke, Vomit; Cry; Talk, Talk nonsense

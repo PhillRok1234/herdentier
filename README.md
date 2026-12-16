@@ -1,4 +1,4 @@
-# Herdentier (Arbeitstitel)
+# Sheeple · the daily flock (Arbeitstitel, Repo heißt noch herdentier)
 
 Tägliches Umfragespiel. Fünf Fragen, 20 Sekunden je Antwort. Die bisherigen Spieler des Tages sind die Umfrage; die häufigste Antwort bringt 100 Punkte. Eine Pixel-Herde zeigt, wie viele schon gespielt haben, und rennt nach jeder Antwort in die Gatter der häufigsten Antworten.
 

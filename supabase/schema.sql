@@ -40,28 +40,26 @@ $$ select coalesce(nullif(current_setting('herd.now', true), '')::timestamptz, p
 create or replace function herd.cfg() returns herd.config language sql stable set search_path = herd as
 $$ select * from herd.config $$;
 
--- "einen Nagel", "Nägel", "NAGEL!" -> "nagel"
+-- "a nail", "Nails", "NAIL!" -> "nail"
 create or replace function herd.key(t text) returns text language plpgsql stable set search_path = herd, extensions, pg_catalog as $$
 declare s text; w text[];
 begin
-  s := extensions.unaccent(replace(lower(coalesce(t, '')), 'ß', 'ss'));
-  s := replace(replace(replace(s, 'ae', 'a'), 'oe', 'o'), 'ue', 'u');
-  s := btrim(regexp_replace(s, '[^[:alnum:]]+', ' ', 'g'));
+  s := extensions.unaccent(replace(replace(lower(coalesce(t, '')), 'ß', 'ss'), '&', ' and '));
+  s := btrim(regexp_replace(replace(s, '''', ''), '[^[:alnum:]]+', ' ', 'g'));
   if s = '' then return ''; end if;
   w := string_to_array(s, ' ');
-  while array_length(w, 1) > 1 and w[1] = any ('{ein,eine,einen,einem,einer,der,die,das,den,dem,des,mein,meine,meinen,meiner,sein,seine,seinen,ihr,ihre,ihren,zum,zur,im,in,ins,am,an,auf,aufs,mit,etwas}'::text[]) loop
+  while array_length(w, 1) > 1 and w[1] = any ('{a,an,the,my,your,his,her,their,our,some,to,go,going}'::text[]) loop
     w := w[2:];
   end loop;
-  return regexp_replace(array_to_string(w, ''), '^(.{4,}?)(en|n|e|s)$', '\1');   -- Mehrzahl grob abschneiden
+  return regexp_replace(array_to_string(w, ''), '^(.{3,}?)(es|s|e)$', '\1');   -- plural roughly: nails -> nail, cakes -> cak, cake -> cak
 end $$;
 
 -- Wortanfänge, die nie zählen und nie angezeigt werden
 create or replace function herd.is_blocked(t text) returns boolean language sql stable set search_path = herd, extensions, pg_catalog as $$
-  with w as (select string_to_array(btrim(regexp_replace(replace(replace(replace(
-      extensions.unaccent(replace(lower(coalesce(t, '')), 'ß', 'ss')), 'ae', 'a'), 'oe', 'o'), 'ue', 'u'), '[^[:alnum:]]+', ' ', 'g')), ' ') a)
-  select exists (select 1 from w, unnest(w.a || array_to_string(w.a, '')) x,
-    unnest('{fick,fotz,hure,nutte,neger,nigg,kanak,hitler,nazi,schwuchtel,wichs,arschloch,missgeburt,spasti,vergas,judensau,heilhit,schlampe,vergewalt,transe,zigeuner,kinderporn}'::text[]) b
-    where starts_with(x, b))
+  with w as (select string_to_array(btrim(regexp_replace(replace(extensions.unaccent(lower(coalesce(t, ''))), '''', ''), '[^[:alnum:]]+', ' ', 'g')), ' ') a)
+  select exists (select 1 from w, unnest(w.a || array_to_string(w.a, '')) x
+    where exists (select 1 from unnest('{nigg,faggot,retard,cunt,tranny,whore,slut,nazi,hitler,pedophil,paedophil,molest,wetback,porn,rapist,kill yourself,killyourself,fick,fotz,hure,nutte,neger,kanak,schwuchtel,missgeburt,judensau,vergewalt}'::text[]) b where starts_with(x, b))
+       or x = any ('{fag,fags,spic,chink,paki,coon,kike,cum,rape,kys,raping}'::text[]))
 $$;
 
 -- Tippfehler gegen bekannte Antworten: eindeutiger Treffer, gleicher Anfangsbuchstabe
