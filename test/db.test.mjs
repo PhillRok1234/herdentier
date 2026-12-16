@@ -182,7 +182,7 @@ test('KI-Abgleich: offene Antworten sammeln, Entscheidungen übernehmen, Kostenb
   for (const t of ['Meine hübsche', 'Meine hübsche', 'Sweetheart', 'You smell nice', 'Wrap up warm']) await play(uuid(), t);
   await sAnswer(uuid(), 7, 'Thimbles');                                  // Umfrage, Frage von Tag 2 (pos 7)
   const job = await one('select herd.ai_pending()');
-  assert.equal(job.model, 'claude-opus-5-5');
+  assert.equal(job.model, 'claude-haiku-5-5');
   const g = job.questions.find(q => q.pos === 5);
   assert.deepEqual(g.new.map(n => n.answer).sort(), ['Meine hübsche', 'Sweetheart', 'You smell nice']);
   assert.ok(g.groups.includes("You've grown"));

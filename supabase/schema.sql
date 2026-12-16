@@ -40,7 +40,7 @@ create table if not exists herd.survey(pos int, key text, label text not null, n
 create table if not exists herd.ai_checked(pos int, key text, at timestamptz not null default now(), primary key(pos, key));
 create table if not exists herd.ai_runs(id bigserial primary key, at timestamptz not null default now(), items int, merged int, hidden int, error text);
 alter table herd.config add column if not exists ai_enabled boolean not null default true;
-alter table herd.config add column if not exists ai_model text not null default 'claude-opus-5-5';
+alter table herd.config add column if not exists ai_model text not null default 'claude-haiku-5-5';
 alter table herd.config add column if not exists ai_every_seconds int not null default 300;
 create table if not exists herd.survey_done(player uuid, pos int, status smallint not null, at timestamptz not null default now(), primary key(player, pos));
 -- status: 0 gezeigt, 1 gezählt, 2 leer oder zu spät, 3 zählt nicht
