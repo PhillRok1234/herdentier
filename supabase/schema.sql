@@ -36,6 +36,12 @@ create table if not exists herd.stats(day int primary key, until timestamptz not
 create table if not exists herd.fresh(ip text, hour timestamptz, n int not null, primary key(ip, hour));
 -- Umfrage vor dem Spieltag: Antworten je Frage (pos), werden beim ersten Spieltag der Frage zum Startbestand
 create table if not exists herd.survey(pos int, key text, label text not null, n int not null, primary key(pos, key));
+-- KI-Abgleich
+create table if not exists herd.ai_checked(pos int, key text, at timestamptz not null default now(), primary key(pos, key));
+create table if not exists herd.ai_runs(id bigserial primary key, at timestamptz not null default now(), items int, merged int, hidden int, error text);
+alter table herd.config add column if not exists ai_enabled boolean not null default true;
+alter table herd.config add column if not exists ai_model text not null default 'claude-opus-5-5';
+alter table herd.config add column if not exists ai_every_seconds int not null default 300;
 create table if not exists herd.survey_done(player uuid, pos int, status smallint not null, at timestamptz not null default now(), primary key(player, pos));
 -- status: 0 gezeigt, 1 gezählt, 2 leer oder zu spät, 3 zählt nicht
 
@@ -400,6 +406,66 @@ begin
   end if;
   insert into survey_done (player, pos, status) values (p, p_pos, res.st);
   return jsonb_build_object('status', (array['open', 'counted', 'empty', 'blocked'])[res.st + 1], 'answer', res.lbl);
+end $$;
+
+-- KI-Abgleich, Teil 1: offene Antworten sammeln. null = nichts zu tun oder zu früh (Kostenbremse).
+create or replace function herd.ai_pending(lim int default 80) returns jsonb language plpgsql set search_path = herd as $$
+declare c config := cfg(); job jsonb;
+begin
+  if not c.ai_enabled then return null; end if;
+  if exists (select 1 from ai_runs where at > now() - make_interval(secs => c.ai_every_seconds)) then return null; end if;
+  with open as (
+    select s.pos, t.key, t.label, sum(t.n)::int n from tally t join schedule s on s.day = t.day and s.idx = t.idx
+      where t.day >= today() and not t.hidden group by s.pos, t.key, t.label
+    union all select sv.pos, sv.key, sv.label, sv.n from survey sv),
+  todo as (
+    select o.pos, o.key, max(o.label) label, sum(o.n)::int n from open o
+      where not exists (select 1 from labels l where l.pos = o.pos and l.canon = o.key)
+        and not exists (select 1 from ai_checked a where a.pos = o.pos and a.key = o.key)
+      group by o.pos, o.key order by sum(o.n) desc limit lim)
+  select jsonb_agg(jsonb_build_object('pos', q.pos, 'question', q.text,
+      'groups', (select jsonb_agg(l.label order by l.label) from labels l where l.pos = q.pos),
+      'new', (select jsonb_agg(jsonb_build_object('key', t.key, 'answer', t.label, 'votes', t.n) order by t.n desc) from todo t where t.pos = q.pos))
+    order by q.pos) into job
+  from questions q where q.pos in (select pos from todo);
+  if job is null then return null; end if;
+  insert into ai_runs (items) values ((select count(*) from jsonb_array_elements(job) j, jsonb_array_elements(j->'new')));
+  return jsonb_build_object('model', c.ai_model, 'questions', job);
+end $$;
+
+-- KI-Abgleich, Teil 2: Entscheidungen übernehmen. [{pos, key, same_as, offensive}]
+-- same_as = Name einer Gruppe oder einer anderen neuen Antwort derselben Frage, sonst null.
+create or replace function herd.ai_apply(decisions jsonb) returns jsonb language plpgsql set search_path = herd as $$
+declare dd jsonb; p int; k text; tgt text; r record; n_merged int := 0; hid int := 0;
+begin
+  for dd in select * from jsonb_array_elements(coalesce(decisions, '[]')) loop
+    p := (dd->>'pos')::int; k := dd->>'key';
+    continue when p is null or k is null;
+    if coalesce((dd->>'offensive')::boolean, false) then
+      update tally t set hidden = true from schedule s where s.day = t.day and s.idx = t.idx and s.pos = p and t.key = k and t.day >= today();
+      delete from survey where pos = p and key = k;
+      hid := hid + 1;
+    elsif nullif(dd->>'same_as', '') is not null then
+      tgt := coalesce((select l.canon from labels l where l.pos = p and lower(l.label) = lower(dd->>'same_as')),
+                      (select t.key from tally t join schedule s on s.day = t.day and s.idx = t.idx where s.pos = p and t.day >= today() and lower(t.label) = lower(dd->>'same_as') limit 1),
+                      (select sv.key from survey sv where sv.pos = p and lower(sv.label) = lower(dd->>'same_as') limit 1));
+      if tgt is not null and tgt <> k then
+        for r in select t.day, t.idx from tally t join schedule s on s.day = t.day and s.idx = t.idx where s.pos = p and t.key = k and t.day >= today() loop
+          perform merge_keys(r.day, r.idx, k, tgt);
+        end loop;
+        for r in select * from survey where pos = p and key = k loop
+          insert into survey values (p, tgt, coalesce((select label from labels where pos = p and canon = tgt), (select label from survey where pos = p and key = tgt), r.label), r.n)
+            on conflict (pos, key) do update set n = survey.n + excluded.n;
+          delete from survey where pos = p and key = k;
+        end loop;
+        insert into merges values (p, k, tgt) on conflict (pos, key) do update set canon = excluded.canon;
+        n_merged := n_merged + 1;
+      end if;
+    end if;
+    insert into ai_checked (pos, key) values (p, k) on conflict do nothing;
+  end loop;
+  update ai_runs set merged = n_merged, hidden = hid where id = (select max(id) from ai_runs);
+  return jsonb_build_object('merged', n_merged, 'hidden', hid);
 end $$;
 
 -- Öffentliche Schnittstelle

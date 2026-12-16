@@ -11,6 +11,13 @@ Tägliches Umfragespiel. Fünf Fragen, 20 Sekunden je Antwort. Die bisherigen Sp
 Die Antworten liegen in `herd.survey` und werden beim ersten Spielzugriff auf die Frage zum Startbestand des Tages. Läuft die Frage heute schon, zählt die Antwort direkt.
 Wer eine Frage in der Umfrage beantwortet hat, zählt im Spiel nicht doppelt.
 
+## KI-Abgleich (gleiche Bedeutung)
+Edge Function `supabase/functions/herd-ai` (JWT-Prüfung aus), angestoßen alle 5 Minuten per `supabase/cron.sql`.
+Sie holt mit `herd.ai_pending()` neue, nicht zugeordnete Antworten, fragt Claude und übernimmt das Ergebnis mit `herd.ai_apply()`.
+Gelernte Zuordnungen landen in `herd.merges` und gelten sofort für künftige Antworten. Anstößiges wird ausgeblendet.
+Einstellungen: `herd.config.ai_enabled`, `ai_model`, `ai_every_seconds`. Protokoll: `select * from herd.ai_runs order by id desc limit 20;`
+Secret `ANTHROPIC_API_KEY` unter Edge Functions -> Secrets.
+
 ## Lokal
 
     npm install

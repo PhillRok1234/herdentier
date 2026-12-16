@@ -14,7 +14,7 @@ const play = async (p, t) => { const q = await next(p); return answer(p, q.day, 
 const key = s => one('select herd.key($1)', [s]);
 const survey = p => one('select public.herd_survey_next($1)', [p]);
 const sAnswer = (p, pos, t) => one('select public.herd_survey_answer($1,$2,$3)', [p, pos, t]);
-const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done'); await at(Date.parse('2026-12-15T10:00:00Z')); };
+const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done, herd.ai_checked, herd.ai_runs'); await at(Date.parse('2026-12-15T10:00:00Z')); };
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
@@ -175,4 +175,28 @@ test('Nachträglich neu zuordnen: alte Einträge wandern in die richtige Gruppe'
   assert.equal(await one('select herd.reclassify()'), 2);
   assert.equal(await one(`select n from herd.tally where day = 1 and idx = 0 and key = 'win'`), 3);
   assert.equal(await one(`select n from herd.survey where pos = 5 and key = herd.key('You''ve grown')`), 2);
+});
+
+test('KI-Abgleich: offene Antworten sammeln, Entscheidungen übernehmen, Kostenbremse', async () => {
+  await at(Date.parse('2026-12-16T10:00:00Z'));                         // Tag 2, Frage 1: grandparents (pos 5)
+  for (const t of ['Meine hübsche', 'Meine hübsche', 'Sweetheart', 'You smell nice', 'Wrap up warm']) await play(uuid(), t);
+  await sAnswer(uuid(), 7, 'Thimbles');                                  // Umfrage, Frage von Tag 2 (pos 7)
+  const job = await one('select herd.ai_pending()');
+  assert.equal(job.model, 'claude-opus-5-5');
+  const g = job.questions.find(q => q.pos === 5);
+  assert.deepEqual(g.new.map(n => n.answer).sort(), ['Meine hübsche', 'Sweetheart', 'You smell nice']);
+  assert.ok(g.groups.includes("You've grown"));
+  assert.equal(job.questions.find(q => q.pos === 7).new[0].answer, 'Thimbles');
+  assert.equal(await one('select herd.ai_pending()'), null);              // Kostenbremse: zweiter Lauf zu früh
+  const res = await one('select herd.ai_apply($1)', [JSON.stringify([
+    { pos: 5, key: g.new.find(n => n.answer === 'Sweetheart').key, same_as: 'Meine hübsche', offensive: false },
+    { pos: 5, key: g.new.find(n => n.answer === 'You smell nice').key, same_as: null, offensive: true },
+    { pos: 5, key: g.new.find(n => n.answer === 'Meine hübsche').key, same_as: null, offensive: false },
+    { pos: 7, key: 'thimbl', same_as: 'Stamps', offensive: false }])]);
+  assert.deepEqual(res, { merged: 2, hidden: 1 });
+  const p = uuid(), q = await next(p);
+  assert.equal((await answer(p, q.day, q.idx, 'sweetheart')).votes, 4);  // gelernt: künftige "Sweetheart" zählen sofort mit
+  assert.equal(await one(`select n from herd.survey where pos = 7 and key = herd.key('Stamps')`), 1);
+  await db.exec("update herd.ai_runs set at = at - interval '10 minutes'");
+  assert.equal(await one('select herd.ai_pending()'), null);              // alles geprüft: nichts mehr zu tun
 });
