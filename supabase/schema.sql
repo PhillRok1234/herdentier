@@ -21,6 +21,9 @@ create table if not exists herd.alias_raw(pos int, grp int, ord int, name text, 
 create table if not exists herd.aliases(pos int, key text, canon text not null, primary key(pos, key));
 create table if not exists herd.labels(pos int, canon text, label text not null, primary key(pos, canon));
 create table if not exists herd.merges(pos int, key text, canon text not null, primary key(pos, key));
+-- Stichwörter je Antwortgruppe: "how tall you got" -> "You've grown" (Stichwort "tall")
+create table if not exists herd.keyword_raw(pos int, grp int, kw text, primary key(pos, grp, kw));
+create table if not exists herd.keywords(pos int, kw text, canon text not null, primary key(pos, kw, canon));
 create table if not exists herd.schedule(day int, idx int, pos int not null, primary key(day, idx));
 create table if not exists herd.plays(player uuid, day int, idx int, pos int not null, shown_at timestamptz not null,
   status smallint not null default 0, key text, primary key(player, day, idx));
@@ -94,6 +97,22 @@ begin
   return best;
 end $$;
 
+-- Stichwörter: jedes Wort der Antwort (Mehrzahl gekürzt) gegen die Stichwörter der Frage.
+-- Kurze Stichwörter (unter 4 Zeichen) nur als ganzes Wort, längere auch als Wortanfang ("sneez" -> "sneezing").
+-- Gewinnt die Gruppe mit den meisten Treffern; bei Gleichstand keine Zuordnung.
+create or replace function herd.keyword_match(p_pos int, t text) returns text language sql stable set search_path = herd, extensions, pg_catalog as $$
+  with w as (
+    select distinct regexp_replace(x, '^(.{3,}?)(es|s|e)$', '\1') as w
+    from unnest(string_to_array(btrim(regexp_replace(replace(extensions.unaccent(lower(coalesce(t, ''))), '''', ''), '[^[:alnum:]]+', ' ', 'g')), ' ')) x
+    where x <> ''),
+  hits as (
+    select k.canon, count(distinct w.w) n from w join herd.keywords k on k.pos = p_pos
+      and (w.w = k.kw or (length(k.kw) >= 4 and starts_with(w.w, k.kw)))
+    group by k.canon),
+  ranked as (select canon, n, rank() over (order by n desc) rk from hits)
+  select case when count(*) = 1 then min(canon) end from ranked where rk = 1
+$$;
+
 -- Antwort einordnen: 1 zählt, 2 leer, 3 zählt nicht. d/i = Spieltag, sonst Umfrage.
 create or replace function herd.resolve(p_pos int, txt text, d int, i int, out st int, out canon text, out lbl text) language plpgsql set search_path = herd as $$
 declare q questions; t text := left(coalesce(txt, ''), 40); k text; seen text[];
@@ -103,7 +122,7 @@ begin
   if k = '' then st := 2; return; end if;
   if is_blocked(t) or k = any (q.blocked_keys) then st := 3; return; end if;
   canon := coalesce((select a.canon from aliases a where a.pos = p_pos and a.key = k),
-                    (select m.canon from merges m where m.pos = p_pos and m.key = k), fuzzy(p_pos, k));
+                    (select m.canon from merges m where m.pos = p_pos and m.key = k), keyword_match(p_pos, t), fuzzy(p_pos, k));
   if canon is null then
     select array_agg(x.key order by x.n desc) into seen from (
       select t2.key, t2.n from tally t2 where t2.day = d and t2.idx = i
@@ -132,6 +151,9 @@ begin
     if r.ord = 0 then insert into labels values (r.pos, c, r.name) on conflict do nothing; end if;
   end loop;
   update questions q set blocked_keys = array(select key(x) from unnest(q.blocked) x);
+  delete from keywords;
+  insert into keywords select k.pos, key(k.kw), key(a.name) from keyword_raw k join alias_raw a on a.pos = k.pos and a.grp = k.grp and a.ord = 0
+    where key(k.kw) <> '' on conflict do nothing;
 end $$;
 
 create or replace function herd.today() returns int language sql stable set search_path = herd as
@@ -298,20 +320,50 @@ begin
 end $$;
 
 -- Pflege (nur Admin): Gruppen zusammenlegen, Antwort verstecken. Frage = 1 bis 5, Antwort = angezeigter Text.
+create or replace function herd.merge_keys(d int, i int, von text, nach text) returns void language plpgsql set search_path = herd as $$
+declare p int := pos_of(d, i); a tally;
+begin
+  select * into a from tally where day = d and idx = i and key = von;
+  if a.key is null or von = nach then return; end if;
+  insert into tally (day, idx, key, label, n) values (d, i, nach, coalesce((select label from labels where pos = p and canon = nach), a.label), 0) on conflict do nothing;
+  update tally set n = n + a.n where day = d and idx = i and key = nach;
+  delete from tally where day = d and idx = i and key = von;
+  update plays set key = nach where day = d and idx = i and key = von;
+  update merges set canon = nach where pos = p and canon = von;
+  insert into merges values (p, von, nach) on conflict (pos, key) do update set canon = excluded.canon;
+  delete from stats where day = d;
+end $$;
 create or replace function herd.merge(d int, frage int, von text, nach text) returns text language plpgsql set search_path = herd as $$
-declare i int := frage - 1; p int := pos_of(d, frage - 1); a tally; b tally;
+declare i int := frage - 1; a tally; b tally;
 begin
   select * into a from tally where day = d and idx = i and (lower(label) = lower(von) or key = key(von));
   select * into b from tally where day = d and idx = i and (lower(label) = lower(nach) or key = key(nach));
   if a.key is null or b.key is null or a.key = b.key then raise exception 'Antwort nicht gefunden'; end if;
-  update tally set n = n + a.n where day = d and idx = i and key = b.key;
-  delete from tally where day = d and idx = i and key = a.key;
-  update plays set key = b.key where day = d and idx = i and key = a.key;
-  update merges set canon = b.key where pos = p and canon = a.key;
-  insert into merges values (p, a.key, b.key) on conflict (pos, key) do update set canon = excluded.canon;
-  delete from stats where day = d;
+  perform merge_keys(d, i, a.key, b.key);
   return format('"%s" zählt jetzt als "%s"', a.label, b.label);
 end $$;
+
+-- Bestehende Antworten (heute und Umfrage) nach den aktuellen Regeln neu zuordnen, z. B. nach neuen Stichwörtern
+create or replace function herd.reclassify() returns int language plpgsql set search_path = herd as $$
+declare r record; c text; n int := 0;
+begin
+  for r in select t.day, t.idx, t.key, t.label, s.pos from tally t join schedule s on s.day = t.day and s.idx = t.idx
+           where t.day >= today() and not exists (select 1 from labels l where l.pos = s.pos and l.canon = t.key) loop
+    c := coalesce((select a.canon from aliases a where a.pos = r.pos and a.key = key(r.label)), keyword_match(r.pos, r.label));
+    if c is not null and c <> r.key then perform merge_keys(r.day, r.idx, r.key, c); n := n + 1; end if;
+  end loop;
+  for r in select sv.* from survey sv where not exists (select 1 from labels l where l.pos = sv.pos and l.canon = sv.key) loop
+    c := coalesce((select a.canon from aliases a where a.pos = r.pos and a.key = key(r.label)), keyword_match(r.pos, r.label));
+    if c is not null and c <> r.key then
+      insert into survey values (r.pos, c, (select label from labels where pos = r.pos and canon = c), r.n)
+        on conflict (pos, key) do update set n = survey.n + excluded.n;
+      delete from survey where pos = r.pos and key = r.key;
+      n := n + 1;
+    end if;
+  end loop;
+  return n;
+end $$;
+
 create or replace function herd.hide(d int, frage int, antwort text) returns int language sql set search_path = herd as
 $$ update herd.tally set hidden = true where day = d and idx = frage - 1 and (lower(label) = lower(antwort) or key = herd.key(antwort)) returning n $$;
 

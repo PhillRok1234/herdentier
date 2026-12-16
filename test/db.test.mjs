@@ -147,3 +147,32 @@ test('Umfrage: keine doppelte Stimme, schon beantwortete Fragen verschwinden', a
   const q = await next(a); const r = await answer(a, q.day, q.idx, 'Wine');
   assert.equal(r.votes, 1);                                               // Umfrage-Stimme + Spiel = eine Stimme
 });
+
+test('Stichwörter: gleiche Bedeutung, andere Wörter', async () => {
+  await at(Date.parse('2026-12-16T10:00:00Z'));                         // Tag 2, Frage 1: grandparents
+  const go = async t => (await play(uuid(), t)).answer;
+  for (const t of ['you grew', 'how tall you got', 'look how big you are!', "you've gotten so tall", 'my, you have grown']) assert.equal(await go(t), "You've grown", t);
+  assert.equal(await go('are you seeing anyone special'), 'When are you getting married');
+  assert.equal(await go('eat something, you look thin'), 'Eat more');
+  assert.equal(await go('Brexit was a mistake'), 'Brexit was a mistake');   // kein Stichwort: eigene Antwort
+});
+test('Stichwörter: bei Gleichstand keine Zuordnung, Wortanfang erst ab vier Zeichen', async () => {
+  assert.equal(await one('select herd.keyword_match(1, $1)', ['sneezing loudly']), await key('Sneeze'));
+  assert.equal(await one('select herd.keyword_match(0, $1)', ['wine and art']), null);
+  assert.equal(await one('select herd.keyword_match(1, $1)', ['crystal']), null);   // "cry" darf nicht "crystal" treffen
+});
+test('Stichwörter ziehen keine hinterlegte Antwort in eine fremde Gruppe', async () => {
+  const bad = (await db.query(`select q.text, a.name, herd.key(f.name) as own, herd.keyword_match(a.pos, a.name) as hit
+    from herd.alias_raw a join herd.alias_raw f on f.pos = a.pos and f.grp = a.grp and f.ord = 0 join herd.questions q on q.pos = a.pos
+    where herd.keyword_match(a.pos, a.name) is distinct from herd.key(f.name) and herd.keyword_match(a.pos, a.name) is not null`)).rows;
+  assert.deepEqual(bad, []);
+});
+
+test('Nachträglich neu zuordnen: alte Einträge wandern in die richtige Gruppe', async () => {
+  const q = await next(uuid());                                          // Tag 1 im Plan
+  await db.exec(`insert into herd.tally values (1, 0, 'iknowwin', 'I know wine', 3, false); insert into herd.asked values (1, 0, 3);
+    insert into herd.survey values (5, 'yougrew', 'You grew', 2)`);
+  assert.equal(await one('select herd.reclassify()'), 2);
+  assert.equal(await one(`select n from herd.tally where day = 1 and idx = 0 and key = 'win'`), 3);
+  assert.equal(await one(`select n from herd.survey where pos = 5 and key = herd.key('You''ve grown')`), 2);
+});

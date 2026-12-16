@@ -9,11 +9,14 @@ for (const line of readFileSync(new URL('../questions.txt', import.meta.url), 'u
   else qs.push({ text: line, groups: [], blocked: [] });
 }
 if (qs.length % 5) throw new Error(`${qs.length} Fragen, muss durch 5 teilbar sein`);
-const out = ['begin;', 'delete from herd.alias_raw;'];
+const out = ['begin;', 'delete from herd.alias_raw;', 'delete from herd.keyword_raw;'];
 qs.forEach((q, pos) => {
   out.push(`insert into herd.questions(pos, text, blocked) values (${pos}, ${lit(q.text)}, array[${q.blocked.map(lit).join(',')}]::text[])
   on conflict (pos) do update set text = excluded.text, blocked = excluded.blocked;`);
-  out.push(`insert into herd.alias_raw values ${q.groups.flatMap((g, grp) => g.map((n, ord) => `(${pos},${grp},${ord},${lit(n)})`)).join(',')};`);
+  const names = q.groups.map(g => g.filter(n => !n.startsWith('~'))), kws = q.groups.map(g => g.filter(n => n.startsWith('~')).map(n => n.slice(1).trim()));
+  out.push(`insert into herd.alias_raw values ${names.flatMap((g, grp) => g.map((n, ord) => `(${pos},${grp},${ord},${lit(n)})`)).join(',')};`);
+  const kv = kws.flatMap((g, grp) => g.map(k => `(${pos},${grp},${lit(k)})`));
+  if (kv.length) out.push(`insert into herd.keyword_raw values ${kv.join(',')} on conflict do nothing;`);
 });
 out.push('select herd.rebuild();', 'commit;');
 console.log(out.join('\n'));
