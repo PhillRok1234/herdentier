@@ -84,7 +84,7 @@ section{display:grid;gap:16px;margin-top:16px}
 <script>
 // Supabase-Zugang. Der Schlüssel ist öffentlich gedacht: Er darf nur die drei Spielfunktionen aufrufen.
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-const API = LOCAL ? location.origin : 'SUPABASE_URL', KEY = LOCAL ? 'lokal' : 'SUPABASE_KEY';
+const API = LOCAL ? location.origin : 'https://rtsgvgjyusbfapepgeux.supabase.co', KEY = LOCAL ? 'lokal' : 'sb_publishable_-Q-wsSSkvdkEmKmqymQonQ_3hIvNuNT';
 
 const $ = s => document.querySelector(s), app = $('#app');
 const nf = n => Number(n).toLocaleString('de-DE');
@@ -255,7 +255,7 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 async function api(fn, args = {}) {
-  const r = await fetch(`${API}/rest/v1/rpc/herd_${fn}`, { method: 'POST', headers: { apikey: KEY, authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+  const r = await fetch(`${API}/rest/v1/rpc/herd_${fn}`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' },
     body: JSON.stringify({ player, ...args }) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.message || 'server'), { status: r.status });
