@@ -31,7 +31,7 @@
 :root{--sys:Pix,ui-monospace,monospace;font-synthesis:none;--sky:#7cb2d2;--grass:#4e9139;--ink:#24152b;--paper:#fff4dc;--paper2:#f6e3bd;--wool:#fffdf5;--tag:#ffcf3a;--barn:#e2553f;--barn2:#a8321f;--wood:#9a5a2c;--soft:#6b4f5e;--row:#3b2741}
 *{box-sizing:border-box;margin:0}
 html{background:var(--grass)}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--sky) 0 var(--horizon,35vh),var(--grass) var(--horizon,35vh));color:var(--ink);font:400 24px/1.2 var(--sys);-webkit-text-size-adjust:100%;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
 .silk{font-family:Silk,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
 header{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto;padding:12px 14px 0;pointer-events:none}
@@ -41,7 +41,7 @@ body.playing header .logo{opacity:1}
 body:not(.playing) #steps{opacity:0}
 #steps i{width:12px;height:12px;background:var(--wool);box-shadow:0 0 0 3px var(--ink) inset}
 #steps i.on{background:var(--ink)} #steps i.now{background:var(--tag)}
-#scene{position:relative;flex:1 1 160px;min-height:150px;width:100%;max-width:1200px;margin:0 auto}
+#scene{position:relative;overflow:hidden;flex:1 1 160px;min-height:150px;width:100%;max-width:1200px;margin:0 auto}
 #cv{position:absolute;left:50%;top:0;transform:translateX(-50%);image-rendering:pixelated}
 #title h1{pointer-events:auto;-webkit-user-select:none;user-select:none}
 #title{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;transition:opacity .4s,transform .4s}
@@ -58,8 +58,8 @@ body.playing #title{opacity:0;transform:translateY(-12px)}
 #legend{position:absolute;right:8px;bottom:8px;font:400 18px/1 var(--sys);background:var(--paper);padding:4px 6px;box-shadow:0 0 0 3px var(--ink)}
 #legend:empty{display:none}
 /* Tafel unter der Weide */
-main{transition:transform .45s cubic-bezier(.3,.7,.3,1);will-change:transform}
-body.watching main{position:absolute;left:0;right:0;bottom:0;transform:translateY(calc(100% + 40px))}
+main{transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .35s}
+body.watching main{position:absolute;left:0;right:0;bottom:0;opacity:0;transform:scale(.96);transform-origin:50% 100%;pointer-events:none}
 #cv{transition:none}
 #cv.zooming{transition:transform 2.4s cubic-bezier(.45,0,.25,1)}
 #skip{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:400 20px/1 var(--sys);color:var(--paper);text-shadow:2px 2px 0 var(--ink);opacity:0;transition:opacity .3s;pointer-events:none}
@@ -417,13 +417,15 @@ function watch(r) {
   return new Promise(done => {
     if (still) { Stage.run(r); return done(); }
     clearInterval(timer);
+    document.activeElement?.blur();                       // Tastatur zu, sonst fehlt der Weide die Höhe
+    scrollTo(0, 0);
     document.body.classList.add('watching');
     let finished = false;
     const end = () => { if (finished) return; finished = true; clearInterval(check); $('#scene').onclick = null; document.body.classList.remove('watching'); setTimeout(() => Stage.fit(), 480); done(); };
     setTimeout(() => {
       Stage.fit(); Stage.run(r); Stage.zoomOut();
       $('#scene').onclick = end;
-    }, 460);
+    }, 650);
     const t0 = performance.now();
     const check = setInterval(() => { const t = performance.now() - t0; if ((t > 4200 && Stage.arrived() > .93) || t > 7500) end(); }, 150);
   });
