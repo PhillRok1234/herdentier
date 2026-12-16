@@ -119,9 +119,9 @@ test('Schnittstelle: nur drei Funktionen für Besucher', async () => {
 });
 
 test('Tippfehler unter neuen, nicht hinterlegten Antworten', async () => {
-  await play(uuid(), 'Astrology'); await play(uuid(), 'Astrology');
-  assert.equal((await play(uuid(), 'astrolgy')).answer, 'Astrology');
-  assert.equal((await play(uuid(), 'Astronomy')).votes, 1);   // zwei Buchstaben anders: eigene Antwort
+  await play(uuid(), 'Philosophy'); await play(uuid(), 'Philosophy');
+  assert.equal((await play(uuid(), 'philosphy')).answer, 'Philosophy');
+  assert.equal((await play(uuid(), 'Phylosophie')).votes, 1);   // zwei Buchstaben anders: eigene Antwort
 });
 test('Umfrage: kommende Fragen bekommen einen Startbestand', async () => {
   const s0 = await survey(uuid());
