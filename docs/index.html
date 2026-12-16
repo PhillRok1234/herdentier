@@ -362,15 +362,15 @@ const kicker = (...k) => el('p', { class: 'kicker' }, ...k);
 function start() {
   document.body.classList.remove('playing'); steps(); Stage.herd(S.today, false);
   show(el('ul', { class: 'rules' },
-      el('li', {}, `${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][S.perDay] ?? S.perDay} questions a day, ${S.seconds} seconds each.`),
-      el('li', {}, 'say what everyone says. top answer scores 100.'),
-      el('li', {}, 'the poll is everyone who played before you.')),
+      el('li', {}, 'type the first thing that comes to mind.'),
+      el('li', {}, 'the more people said the same, the more points. top answer = 100.'),
+      el('li', {}, `${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][S.perDay] ?? S.perDay} questions a day, ${S.seconds} seconds each.`)),
     el('div', { class: 'stats' }, el('span', {}, 'day ', el('b', {}, S.day)), el('span', {}, el('b', {}, nf(S.today)), ' sheep today'), el('span', {}, 'reset in ', el('b', {}, untilReset()))),
     el('div', { class: 'actions' }, el('button', { onclick: ask }, S.started ? '▶ keep going' : '▶ join the flock'), S.day > 1 && el('button', { class: 'plain', onclick: practice }, 'practice past days')),
     S.yesterday && past());
 }
 function questionScreen({ head, question, left, submit }) {
-  const input = el('input', { name: 'a', maxlength: 40, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'your answer', placeholder: 'your answer' });
+  const input = el('input', { name: 'a', maxlength: 40, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'your answer', placeholder: 'first thing that comes to mind' });
   const bar = el('i'), track = el('div', { class: 'timer', role: 'timer', 'aria-label': `${S.seconds} seconds` }, bar), btn = el('button', {}, 'lock it in');
   let sent = false;
   const send = async () => {
