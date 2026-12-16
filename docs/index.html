@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herdentier – das tägliche Umfragespiel</title>
+<meta name="description" content="Jeden Tag fünf Fragen. Antworte das, was alle antworten. Die häufigste Antwort bringt die meisten Punkte.">
+<meta property="og:title" content="Herdentier">
+<meta property="og:description" content="Fünf Fragen am Tag. Denkst du wie alle anderen?">
+<meta name="theme-color" content="#7cc36b">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23f6f3e8' d='M1 0h4v1H1zM0 1h5v2H0zM1 3h4v1H1z'/%3E%3Cpath fill='%23222' d='M5 1h2v2H5zM1 4h1v1H1zM4 4h1v1H4z'/%3E%3C/svg%3E">
+<style>
+:root{--grass:#7cc36b;--bg:#a9d8a0;--ink:#10281b;--wool:#fbfaf3;--tag:#ffc21f;--soft:#2f4f39;--row:#234632;--board:#10281b}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font:500 18px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{width:100%;max-width:600px;margin:0 auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:10px;font-weight:900;letter-spacing:.01em}
+#steps{display:flex;gap:6px}
+#steps i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+#steps i.on{background:var(--ink)} #steps i.now{background:var(--tag)}
+/* Weide */
+#stage{position:relative;border-radius:14px;overflow:hidden;background:var(--grass);box-shadow:0 0 0 3px var(--ink)}
+#cv{display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#pens{display:grid;margin:0 auto;height:0;overflow:hidden;transition:height .4s;align-items:end}
+#pens.open{height:58px}
+#pens div{margin:0 3px 6px;padding:3px 4px;border-radius:6px;background:#10281bd9;color:var(--wool);font-size:11.5px;line-height:1.15;font-weight:800;text-align:center;hyphens:auto;-webkit-hyphens:auto;
+  opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .4s;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:break-word}
+#pens div b{display:block;font-variant-numeric:tabular-nums;color:var(--tag)}
+#pens div.mine{background:var(--tag);color:var(--ink)} #pens div.mine b{color:var(--ink)}
+#pens.open div{opacity:1;transform:none}
+#legend{position:absolute;right:8px;bottom:6px;font-size:12px;font-weight:800;color:var(--ink);background:#ffffffb3;border-radius:6px;padding:1px 6px}
+#legend:empty{display:none}
+main{padding-top:22px;padding-bottom:40px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(32px,9vw,50px);line-height:1.05;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+h1.q{font-size:clamp(27px,7.4vw,40px);line-height:1.1}
+h1:focus{outline:none}
+h2{font-size:20px;font-weight:800;line-height:1.25;text-wrap:balance}
+p{max-width:34em}
+.asked{font-size:19px;font-weight:700} .asked b{font-weight:900;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:56px;padding:12px 24px;font-weight:800;font-size:19px;background:var(--ink);color:var(--wool)}
+button:hover{background:#1d4530} button:active{transform:translateY(2px)} button:disabled{opacity:.55;cursor:default}
+button.plain{background:none;color:var(--ink);border:2px solid var(--ink)} button.plain:hover{background:#ffffff55}
+:focus-visible:not(h1){outline:3px solid var(--ink);outline-offset:3px}
+form{display:flex;flex-direction:column;gap:12px}
+input{width:100%;min-height:62px;padding:12px 18px;font-size:24px;font-weight:700;background:var(--wool);border:3px solid var(--ink);border-radius:14px}
+input::placeholder{color:#55705e;font-weight:500}
+.timer{height:12px;border-radius:6px;background:#ffffff80;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.timer.hurry i{background:#c2311c}
+.tag{display:inline-grid;place-items:center;position:relative;background:var(--tag);color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums;
+  border-radius:10px;padding:14px 10px 4px;min-width:56px;font-size:20px;line-height:1.2;flex:none}
+.tag::before{content:"";position:absolute;top:5px;width:8px;height:8px;border-radius:50%;background:var(--hole,var(--bg))}
+.tag.big{font-size:56px;line-height:1;padding:32px 24px 14px;border-radius:22px;letter-spacing:-.02em}
+.tag.big::before{top:12px;width:16px;height:16px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.score h1{font-size:clamp(28px,8vw,40px)}
+.board{list-style:none;padding:8px;background:var(--board);color:var(--wool);border-radius:18px;display:grid;gap:6px;--hole:var(--board)}
+.board li{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 14px;border-radius:12px;overflow:hidden;isolation:isolate;animation:up .35s both}
+.board li::before{content:"";position:absolute;inset:0;width:var(--w);background:var(--row);z-index:-1;border-radius:12px}
+.board .name{flex:1;font-weight:800;overflow-wrap:anywhere}
+.board .pct{font-variant-numeric:tabular-nums;font-weight:700}
+.board li.mine{color:var(--ink);background:#ffe9ac} .board li.mine::before{background:var(--tag)} .board li.mine .tag{background:var(--wool)}
+.board .empty{animation:none}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+details{border-top:2px solid var(--ink)} details:last-of-type{border-bottom:2px solid var(--ink)}
+details .board{margin-bottom:16px}
+summary{display:flex;align-items:center;gap:14px;padding:12px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary>span:first-child{flex:1} summary strong{display:block;font-weight:800;line-height:1.25} summary small{font-size:16px;color:var(--soft);font-weight:600}
+.facts{display:grid;gap:4px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px} .actions button{flex:1 1 200px}
+.note{font-size:16px;color:var(--soft)}
+section{display:grid;gap:16px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><span>HERDENTIER</span><div id="steps" role="img"></div></header>
+<div class="wrap"><div id="pens" aria-hidden="true"></div><div id="stage" aria-hidden="true"><canvas id="cv"></canvas><div id="legend"></div></div></div>
+<main id="app" class="wrap" aria-live="polite"></main>
+<script>
+// Supabase-Zugang. Der Schlüssel ist öffentlich gedacht: Er darf nur die drei Spielfunktionen aufrufen.
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const API = LOCAL ? location.origin : 'SUPABASE_URL', KEY = LOCAL ? 'lokal' : 'SUPABASE_KEY';
+
+const $ = s => document.querySelector(s), app = $('#app');
+const nf = n => Number(n).toLocaleString('de-DE');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let player = localStorage.getItem('herdentier-spieler');
+if (!player) localStorage.setItem('herdentier-spieler', player = crypto.randomUUID());
+let S, timer, poll;
+
+/* ---------- Pixel-Weide ---------- */
+const Stage = window.Stage = (() => {
+  const PX = 3, cv = $('#cv'), ctx = cv.getContext('2d'), pensEl = $('#pens'), legend = $('#legend');
+  let W = 0, H = 0, PEN_H = 0, bg, sheep = [], pens = [], open = false, me = null, dust = [], last = 0, step = 1;
+  const R = (a, b) => a + Math.random() * (b - a);
+  // Sprites, Blick nach rechts. w Wolle, s Schatten, h Kopf, e Auge, l Beine, t Ohrmarke
+  const FRAMES = [
+    ['.wwww..', 'wwwwwhh', 'swwwwhe', '.ssss..', '.l..l..'],
+    ['.wwww..', 'wwwwwhh', 'swwwwhe', '.ssss..', '..l..l.'],
+    ['.wwww..', 'wwwwww.', 'swwwwhh', '.ssss.h', '.l..l..'],   // grasen
+  ];
+  const PAL = { white: { w: '#f6f3e8', s: '#cdc6b1', h: '#2b2b2b', e: '#2b2b2b', l: '#2b2b2b' },
+    me: { w: '#fffdf4', s: '#d9cf9f', h: '#2b2b2b', e: '#ffc21f', l: '#2b2b2b' },
+    black: { w: '#3e3d46', s: '#2a2930', h: '#121214', e: '#8b8b8b', l: '#121214' } };
+  const sprites = {};
+  for (const [kind, pal] of Object.entries(PAL)) for (let f = 0; f < 3; f++) for (const flip of [0, 1]) {
+    const c = document.createElement('canvas'); c.width = 7; c.height = 5; const g = c.getContext('2d');
+    FRAMES[f].forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(flip ? 6 - x : x, y, 1, 1); } }));
+    sprites[kind + f + flip] = c;
+  }
+  function seeded(n) { let a = n; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function paintBg() {
+    bg = document.createElement('canvas'); bg.width = W; bg.height = H; const g = bg.getContext('2d'), r = seeded(7);
+    g.fillStyle = '#7cc36b'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * H / 9; i++) { g.fillStyle = r() < .5 ? '#6fb55f' : '#8ccf79'; g.fillRect(r() * W | 0, r() * H | 0, 1, 1 + (r() < .3)); }
+    for (let i = 0; i < W * H / 260; i++) { g.fillStyle = ['#ffffff', '#ffe066', '#ff9fb2'][r() * 3 | 0]; g.fillRect(r() * W | 0, r() * H | 0, 1, 1); }
+  }
+  function layout() {
+    const css = $('#stage').clientWidth;
+    const nW = Math.floor(css / PX), nH = Math.max(66, Math.min(96, Math.round(nW * .62)));
+    if (nW === W && nH === H) return;
+    const sx = W ? nW / W : 1, sy = H ? nH / H : 1;
+    W = nW; H = nH; PEN_H = Math.round(H * .42);
+    cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
+    paintBg();
+    for (const s of sheep) { s.x *= sx; s.y *= sy; s.way = s.way.map(([x, y]) => [x * sx, y * sy]); }
+    if (pens.length) placePens(pens.map(p => p.data), false);
+  }
+  const herdBox = () => ({ x: 4, y: PEN_H + 10, w: W - 8, h: H - PEN_H - 13 });
+  const inBox = b => [R(b.x + 3, b.x + b.w - 3), R(b.y + 4, b.y + b.h)];
+  function spawn(kind, at) {
+    const [x, y] = at ?? inBox(herdBox());
+    return { x, y, kind, way: [], speed: R(9, 14), flip: Math.random() < .5, f: 0, anim: R(0, 1), wait: R(0, 3), delay: 0, home: herdBox() };
+  }
+  function count(n) {                         // Herde auf n Schafe bringen, Neue laufen von unten ins Bild
+    const others = sheep.filter(s => s !== me);
+    while (others.length > n) sheep.splice(sheep.indexOf(others.pop()), 1);
+    while (others.length < n) { const s = spawn('white', [R(4, W - 4), H + R(3, 12)]); s.way = [inBox(herdBox())]; s.speed = R(24, 34); s.delay = R(0, .8); others.push(s); sheep.push(s); }
+  }
+  function scale(people) {
+    const cap = Math.max(40, Math.floor(W * H / 55));
+    step = 1;
+    for (const s of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]) { step = s; if (people / s <= cap) break; }
+    legend.textContent = step > 1 ? `1 Schaf = ${nf(step)} Leute` : '';
+    return Math.ceil(people / step);
+  }
+  function placePens(data, animate = true) {
+    const k = data.length, pw = Math.floor((W - 2) / Math.max(k, 1));
+    pens = data.map((d, i) => ({ data: d, x: 1 + i * pw, y: 1, w: pw, h: PEN_H }));
+    pensEl.style.gridTemplateColumns = `repeat(${k}, 1fr)`;
+    pensEl.style.width = W * PX + 'px'; pensEl.style.paddingLeft = PX + 'px'; pensEl.style.paddingRight = (W - pw * k - 1) * PX + 'px';
+    if (animate) pensEl.replaceChildren(...data.map(d => { const e = document.createElement('div'); if (d.mine) e.className = 'mine'; e.append(d.label, Object.assign(document.createElement('b'), { textContent: d.percent + ' %' })); return e; }));
+  }
+  function herd(people, withMe) {             // Grasende Herde, Gatter zu
+    layout(); open = false; pens = []; pensEl.classList.remove('open'); pensEl.replaceChildren();
+    count(scale(people));
+    for (const s of sheep) if (s !== me) { s.home = herdBox(); s.way = s.y > H ? s.way : []; }
+    if (withMe && !me) { me = spawn('me', [W / 2, H + 6]); me.way = [[W / 2, PEN_H + (H - PEN_H) / 2 + 6]]; sheep.push(me); }
+    if (!withMe && me) { sheep.splice(sheep.indexOf(me), 1); me = null; }
+    if (me) { me.kind = 'me'; me.home = herdBox(); }
+  }
+  function run(r) {                           // Gatter auf, jedes Schaf rennt zu seiner Antwort
+    layout();
+    const counted = r.outcome === 'counted', othersTotal = Math.max(0, r.asked - (counted ? 1 : 0));
+    const board = r.board.filter(b => !b.rank).slice(0, 4), mine = r.board.find(b => b.mine);
+    const data = board.slice(0, mine && !board.includes(mine) ? 3 : 4);
+    if (mine && !data.includes(mine)) data.push(mine);
+    const named = data.reduce((a, b) => a + b.n - (b.mine ? 1 : 0), 0);
+    if (othersTotal - named > 0) data.push({ label: 'Sonstiges', n: othersTotal - named, percent: Math.round(100 * (othersTotal - named) / Math.max(r.asked, 1)), rest: true });
+    if (!data.length) return;
+    placePens(data);
+    requestAnimationFrame(() => pensEl.classList.add('open'));
+    open = true;
+    // Schafe nach Anteil verteilen (größter Rest zuerst)
+    const total = scale(othersTotal); count(total);
+    const want = data.map(d => (d.n - (d.mine ? 1 : 0)) / Math.max(othersTotal, 1) * total);
+    const got = want.map(Math.floor);
+    want.map((w, i) => [w - got[i], i]).sort((a, b) => b[0] - a[0]).slice(0, total - got.reduce((a, b) => a + b, 0)).forEach(([, i]) => got[i]++);
+    const flock = sheep.filter(s => s !== me).sort((a, b) => a.x - b.x);
+    let n = 0;
+    got.forEach((g, i) => { for (let j = 0; j < g; j++) send(flock[n++], pens[i]); });
+    if (me) {
+      const p = pens.find(p => p.data.mine);
+      me.kind = !counted ? 'me' : r.points < 8 ? 'black' : 'me';
+      if (p) (me.delay = still ? 0 : .7, send(me, p, true, me.delay)); else me.home = herdBox();
+    }
+  }
+  function send(s, p, now, wait = 0) {
+    if (!s) return;
+    const gate = [p.x + p.w / 2, p.y + p.h + 3], inner = { x: p.x + 2, y: p.y + 5, w: p.w - 4, h: p.h - 8 };
+    s.home = inner; s.way = [gate, [gate[0], gate[1] - 6], inBox(inner)]; s.speed = R(34, 50); s.delay = now ? wait : R(0, .9) + Math.abs(s.x - gate[0]) / W * .5;
+    if (still) { [s.x, s.y] = s.way.at(-1); s.way = []; }
+  }
+  function fence(g) {
+    for (const p of pens.length ? pens : [{ x: 1, y: 1, w: W - 2, h: PEN_H }]) {
+      g.fillStyle = '#b07a3e';
+      g.fillRect(p.x, p.y, p.w, 1); g.fillRect(p.x, p.y, 1, p.h); g.fillRect(p.x + p.w - 1, p.y, 1, p.h);
+      const gx = p.x + p.w / 2 - 4 | 0;
+      g.fillRect(p.x, p.y + p.h, open ? gx - p.x : p.w, 1);
+      if (open) g.fillRect(gx + 8, p.y + p.h, p.x + p.w - gx - 8, 1);
+      else { g.fillStyle = '#d9a35d'; g.fillRect(gx, p.y + p.h - 1, 8, 1); }
+      g.fillStyle = '#6e4520';
+      for (let x = p.x; x < p.x + p.w; x += 6) { g.fillRect(x, p.y, 1, 2); if (!open || x < gx || x > gx + 8) g.fillRect(x, p.y + p.h - 1, 1, 2); }
+      for (let y = p.y; y < p.y + p.h; y += 6) { g.fillRect(p.x, y, 2, 1); g.fillRect(p.x + p.w - 2, y, 2, 1); }
+    }
+  }
+  function tick(ts) {
+    simulate(Math.min(.05, (ts - last) / 1000 || 0)); last = ts; draw(ts);
+    document.hidden ? setTimeout(() => tick(performance.now()), 50) : requestAnimationFrame(tick);   // läuft auch in verdeckten Fenstern weiter
+  }
+  function simulate(dt) {
+    dust = dust.filter(p => (p.t -= dt) > 0);
+    for (const s of sheep) {
+      if (s.delay > 0) { s.delay -= dt; continue; }
+      if (s.way.length) {
+        const [tx, ty] = s.way[0], dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), v = s.speed * dt;
+        if (Math.abs(dx) > .3) s.flip = dx < 0;
+        if (d <= v) { s.x = tx; s.y = ty; s.way.shift(); if (!s.way.length) { s.speed = R(9, 14); s.wait = R(.5, 3); } }
+        else { s.x += dx / d * v; s.y += dy / d * v; }
+        s.anim += dt * (s.speed > 20 ? 12 : 6); s.f = (s.anim | 0) % 2;
+        if (s.speed > 20 && Math.random() < dt * 6) dust.push({ x: s.x + (s.flip ? 3 : -3), y: s.y, t: .4 });
+      } else {
+        s.wait -= dt; s.f = 2;
+        if (s.wait <= 0) { s.wait = R(1.5, 5); if (Math.random() < .55) s.way = [inBox(s.home)]; else s.flip = !s.flip; }
+      }
+    }
+  }
+  function draw(ts) {
+    ctx.drawImage(bg, 0, 0); fence(ctx);
+    ctx.fillStyle = '#e9f2dc'; for (const p of dust) ctx.fillRect(p.x | 0, p.y | 0, 1, 1);
+    for (const s of [...sheep].sort((a, b) => a.y - b.y)) ctx.drawImage(sprites[s.kind + s.f + (s.flip ? 1 : 0)], Math.round(s.x) - 3, Math.round(s.y) - 4);
+    if (me && me.y < H) {                    // gelber Pfeil über dem eigenen Schaf
+      const bob = (ts / 250 | 0) % 2, x = Math.round(me.x), y = Math.round(me.y) - 8 - bob;
+      ctx.fillStyle = '#10281b'; ctx.fillRect(x - 2, y - 1, 5, 1); ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillRect(x - 3, y - 1, 1, 2); ctx.fillRect(x + 3, y - 1, 1, 2);
+      ctx.fillStyle = '#ffc21f'; ctx.fillRect(x - 2, y, 5, 1); ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillRect(x, y + 2, 1, 1);
+    }
+  }
+  // Für Tests: Zeit vorspulen, ohne auf den Bildschirm zu warten
+  const advance = sec => { for (let t = 0; t < sec; t += .05) simulate(.05); draw(performance.now()); };
+  addEventListener('resize', () => layout());
+  layout(); requestAnimationFrame(tick);
+  return { herd, run, advance };
+})();
+
+/* ---------- Spiel ---------- */
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.startsWith('on') ? e[k] = v : k === 'style' ? e.style.cssText = v : v === false || v == null || e.setAttribute(k, v === true ? '' : v);
+  e.append(...kids.flat().filter(k => k != null && k !== false));
+  return e;
+}
+async function api(fn, args = {}) {
+  const r = await fetch(`${API}/rest/v1/rpc/herd_${fn}`, { method: 'POST', headers: { apikey: KEY, authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ player, ...args }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.message || 'server'), { status: r.status });
+  return data;
+}
+function show(...kids) { clearInterval(timer); clearInterval(poll); app.replaceChildren(...kids.flat().filter(Boolean)); }
+function steps(now) {
+  const box = $('#steps'), done = S.results.length;
+  box.setAttribute('aria-label', `${done} von ${S.perDay} Fragen beantwortet`);
+  box.replaceChildren(...Array.from({ length: S.perDay }, (_, i) => el('i', { class: i === now ? 'now' : i < done ? 'on' : '' })));
+}
+const asked = n => n === 0 ? ['Wir haben noch niemanden gefragt. Du bist die erste Person.']
+  : n === 1 ? ['Wir haben ', el('b', {}, '1'), ' Person gefragt:'] : ['Wir haben ', el('b', {}, nf(n)), ' Leute gefragt:'];
+function boardOf(r) {
+  if (!r.board.length) return el('ul', { class: 'board' }, el('li', { class: 'empty' }, 'Noch keine Antwort, die mehrere gegeben haben.'));
+  const last = r.board.length - 1;
+  return el('ol', { class: 'board' }, r.board.map((b, i) => el('li', { class: b.mine && 'mine', style: `--w:${b.points}%;animation-delay:${(last - i) * 130}ms` },
+    el('span', { class: 'name' }, b.rank ? `${nf(b.rank)}. ` : '', b.label, b.mine ? ' (du)' : ''), el('span', { class: 'pct' }, b.percent + ' %'), el('span', { class: 'tag' }, String(b.points)))));
+}
+function verdict(r) {
+  if (r.outcome === 'empty') return ['Zeit um', 'Ohne Antwort gibt es keine Punkte. Dein Schaf bleibt stehen.'];
+  if (r.outcome === 'blocked') return ['Zählt nicht', 'Diese Antwort nehmen wir hier nicht an.'];
+  const others = r.votes - 1;
+  if (r.asked === 1) return ['Leithammel', `Du bist die erste Person mit einer Antwort. Ob „${r.answer}“ vorne bleibt, entscheiden die Nächsten.`];
+  const same = others === 0 ? `Bisher sagt niemand sonst „${r.answer}“.` : others === 1 ? `Eine weitere Person sagt auch „${r.answer}“.` : `${nf(others)} andere sagen auch „${r.answer}“.`;
+  return [r.points === 100 ? 'Mitten in der Herde' : r.points >= 40 ? 'Gut dabei' : r.points >= 8 ? 'Am Rand der Herde' : 'Schwarzes Schaf', same];
+}
+
+function start() {
+  steps(); Stage.herd(S.today, false);
+  show(el('h1', { tabindex: -1 }, 'Denkst du wie alle anderen?'),
+    el('p', {}, `Fünf Fragen am Tag, ${S.seconds} Sekunden pro Antwort. Gefragt sind alle, die heute vor dir gespielt haben. Wer die häufigste Antwort trifft, bekommt 100 Punkte.`),
+    el('p', {}, S.today ? `Heute ${S.today === 1 ? 'hat 1 Person' : `haben ${nf(S.today)} Leute`} mitgespielt. Deine Punkte bewegen sich bis Mitternacht.` : 'Heute hat noch niemand gespielt. Deine Punkte bewegen sich bis Mitternacht.'),
+    el('div', { class: 'actions' }, el('button', { onclick: ask }, S.started ? 'Weiterspielen' : `Tag ${S.day} spielen`)),
+    S.yesterday && past());
+}
+async function ask(ev) {
+  if (ev?.target) ev.target.disabled = true;
+  let n; try { n = await api('next'); } catch (e) { return fail(e); }
+  S.started = true; steps(n.idx); Stage.herd(n.asked, true);
+  const input = el('input', { name: 'a', maxlength: 40, autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', enterkeyhint: 'send', 'aria-label': 'Deine Antwort', placeholder: 'Deine Antwort' });
+  const bar = el('i'), track = el('div', { class: 'timer', role: 'timer', 'aria-label': `${S.seconds} Sekunden Zeit` }, bar), btn = el('button', {}, 'Antworten');
+  let sent = false;
+  const send = async () => {
+    if (sent) return; sent = true; btn.disabled = true; input.readOnly = true; clearInterval(timer);
+    try { const r = await api('answer', { day: n.day, idx: n.idx, answer: input.value }); S.results.push(r); reveal(r); }
+    catch (e) { if (e.status) return fail(e); sent = false; btn.disabled = false; input.readOnly = false; btn.textContent = 'Keine Verbindung. Nochmal senden'; }
+  };
+  show(el('p', { class: 'asked' }, asked(n.asked)), el('h1', { class: 'q' }, n.question), track,
+    el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) send(); else input.focus(); } }, input, btn));
+  input.focus({ preventScroll: true });
+  const end = performance.now() + n.left * 1000;
+  const tick = () => { const left = Math.max(0, (end - performance.now()) / 1000); bar.style.transform = `scaleX(${left / S.seconds})`; track.classList.toggle('hurry', left < 6); if (!left) send(); };
+  tick(); timer = setInterval(tick, 100);
+}
+function reveal(r) {
+  steps(); Stage.run(r); scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  const [head, text] = verdict(r), last = S.results.length === S.perDay, h = el('h1', { tabindex: -1 }, head);
+  show(el('p', { class: 'note' }, r.question), el('div', { class: 'score' }, el('span', { class: 'tag big' }, String(r.points)), h), el('p', {}, text), boardOf(r),
+    el('div', { class: 'actions' }, el('button', { onclick: last ? load : ask }, last ? 'Zum Tagesergebnis' : 'Nächste Frage')));
+  h.focus({ preventScroll: true });
+}
+const list = rs => rs.map(r => el('details', {}, el('summary', {}, el('span', {}, el('strong', {}, r.question),
+  el('small', {}, r.answer ? `Du: ${r.answer}` : r.board[0] ? `Vorne: ${r.board[0].label}` : 'Keine Antwort')), el('span', { class: 'tag' }, r.answer || !r.board[0] ? String(r.points) : '–')), boardOf(r)));
+const past = () => el('section', {}, el('h2', {}, S.yesterday.played ? `Endstand von gestern: ${nf(S.yesterday.sum)} von ${S.maxPoints} Punkten` : 'So hat die Herde gestern geantwortet'), el('div', {}, list(S.yesterday.results)));
+let lastSum;
+function finish() {
+  steps(); const avg = S.sum / S.perDay; Stage.herd(Math.max(0, S.players - 1), true);
+  const share = el('button', { onclick: async () => {
+    const text = `Herdentier Tag ${S.day} 🐑 ${S.sum}/${S.maxPoints}\n${S.results.map(r => r.points >= 75 ? '🟩' : r.points >= 30 ? '🟨' : '🟥').join('')}\n${location.origin + location.pathname}`;
+    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); share.textContent = 'Kopiert'; setTimeout(() => share.textContent = 'Ergebnis teilen', 2000); } }
+    catch (e) { if (e.name !== 'AbortError') share.textContent = 'Teilen hat nicht geklappt'; }
+  } }, 'Ergebnis teilen');
+  show(el('div', { class: 'score' }, el('span', { class: 'tag big' }, nf(S.sum)), el('h1', {}, avg >= 75 ? 'Du bist die Herde' : avg >= 40 ? 'Du läufst mit' : avg >= 12 ? 'Am Rand der Herde' : 'Schwarzes Schaf')),
+    el('div', { class: 'facts' }, el('p', {}, `von ${S.maxPoints} Punkten, Stand jetzt. Endgültig ab Mitternacht.`),
+      S.betterThan != null && el('p', {}, `Besser als ${S.betterThan} % von ${nf(S.players)} Spielern heute.`),
+      S.streak > 1 && el('p', {}, `${S.streak} Tage in Folge gespielt.`)),
+    el('div', { class: 'actions' }, share, el('button', { class: 'plain', onclick: load }, 'Punkte aktualisieren')),
+    el('div', {}, list(S.results)), el('p', { class: 'note' }, 'Morgen gibt es fünf neue Fragen.'), S.yesterday && past());
+  lastSum = S.sum;
+  poll = setInterval(async () => { if (document.hidden || document.querySelector('details[open]')) return; try { S = await api('state'); S.done ? (S.sum !== lastSum && finish()) : start(); } catch {} }, 60000);
+}
+function fail(e) {
+  const text = { 'new-day': 'Es ist Mitternacht vorbei. Die neuen Fragen sind da.', 'too-many': 'Von deinem Anschluss kamen gerade sehr viele neue Spieler. Versuch es in einer Stunde nochmal.', done: 'Du hast heute schon alle Fragen beantwortet.' }[e.message] ?? 'Das Spiel ist gerade nicht erreichbar.';
+  show(el('h1', {}, 'Kurz angehalten'), el('p', {}, text), el('button', { onclick: load }, 'Neu laden'));
+}
+async function load() { try { S = await api('state'); S.done ? finish() : start(); } catch (e) { fail(e); } }
+load();
+</script>
+</body>
+</html>

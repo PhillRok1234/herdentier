@@ -1,0 +1,115 @@
+# Format: Frage, dann "=" mit Antwortgruppen (Gruppen mit ; getrennt, Schreibweisen mit ,).
+# Erste Schreibweise = Anzeige auf der Tafel. "!" = Antworten, die bei dieser Frage nicht zählen.
+# Fünf Fragen pro Tag, in dieser Reihenfolge. Neue Fragen immer UNTEN anhängen.
+
+Nenne etwas, das man schlägt.
+= Nagel, Nägel, Hammer; Ball, Tennisball, Golfball; Sahne, Schlagsahne; Ei, Eier, Eischnee, Eiweiß; Boxsack, Sandsack; Trommel, Schlagzeug, Pauke; Teppich; Gegner; Rekord; Holz; Alarm; Fliege, Mücke; Uhr, Stunde; Schnitzel, Fleisch
+! Frau, Frauen, Ehefrau, Kind, Kinder, Mann, Mutter, Freundin, Hund, Tiere, Menschen, Ausländer
+Nenne etwas, das man morgens als Erstes macht.
+= Aufstehen; Kaffee trinken, Kaffee, Kaffee machen, Kaffee kochen; Zähne putzen; Aufs Klo gehen, Klo, Toilette, Toilette gehen, Pinkeln, WC, Pipi; Duschen; Aufs Handy schauen, Handy, Handy checken, Handy gucken; Wecker ausmachen, Wecker, Wecker ausschalten; Augen öffnen, Augen aufmachen; Strecken, Gähnen; Frühstücken, Frühstück
+Nenne ein Tier, das man im Zoo zuerst besucht.
+= Elefant; Löwe; Affe, Gorilla, Schimpanse; Giraffe; Pinguin; Tiger; Eisbär; Bär; Panda, Pandabär; Zebra; Robbe, Seehund, Seelöwe; Flamingo
+Nenne etwas, das man im Kühlschrank hat.
+= Milch; Butter; Käse; Wurst, Aufschnitt; Eier, Ei; Joghurt; Bier; Wasser; Ketchup; Senf; Gemüse; Marmelade; Licht
+Nenne einen Grund, warum man zu spät kommt.
+= Verschlafen; Stau, Verkehr, im Stau; Bahn, Bahn verspätet, Zug, Zugverspätung, Deutsche Bahn, Verspätung, Bus verpasst, Bus, Bahn verpasst; Kinder, Kind; Schlüssel verlegt, Schlüssel, Schlüssel gesucht; Wetter, Schnee; Parkplatz, Parkplatzsuche; Trödeln, getrödelt
+
+Nenne etwas, das man in den Urlaub mitnimmt.
+= Koffer; Sonnencreme, Sonnenmilch; Badehose, Bikini, Badeanzug, Badesachen; Reisepass, Pass, Ausweis, Personalausweis; Zahnbürste; Buch; Handy; Geld; Kleidung, Klamotten; Sonnenbrille; Kamera; Handtuch; Familie; Ladekabel, Ladegerät
+Nenne etwas, das klebt.
+= Kleber, Klebstoff, Uhu, Sekundenkleber; Honig; Kaugummi; Tesafilm, Tesa, Klebeband, Klebestreifen; Leim; Pflaster; Harz; Zucker, Zuckerwatte; Marmelade; Aufkleber, Sticker; Briefmarke
+Nenne einen Pizzabelag.
+= Salami; Käse, Mozzarella; Schinken; Pilze, Champignons; Thunfisch; Ananas, Hawaii; Tomate, Tomatensoße; Paprika; Oliven; Zwiebeln; Peperoni; Spinat; Rucola; Sardellen
+Nenne etwas, das man verliert.
+= Schlüssel; Geld, Geldbeutel, Portemonnaie, Geldbörse, Portmonee; Haare; Handy; Spiel, Wette; Nerven, Geduld; Zähne, Zahn; Regenschirm, Schirm; Socke; Gewicht; Verstand; Zeit; Handschuh; Job, Arbeit
+Nenne etwas, das Nachbarn nervt.
+= Lärm, Laute Musik, Musik, Lautstärke, Krach; Bohren, Bohrmaschine, Bohren am Sonntag, Hämmern; Party, Partys, Feiern; Hundegebell, Hund, Bellen; Rasenmähen, Rasenmäher, Laubbläser; Kinder, Kindergeschrei; Grillen, Rauch; Müll; Streit; Trampeln
+
+Nenne etwas, das man nur im Winter macht.
+= Ski fahren, Skifahren, Skilaufen; Schlitten fahren, Rodeln, Schlitten; Schneemann bauen, Schneemann; Schneeballschlacht; Schlittschuh laufen, Eislaufen; Snowboarden; Glühwein trinken, Glühwein; Schnee schippen, Schnee räumen, Schneeschippen; Plätzchen backen, Kekse backen; Heizen; Weihnachten feiern, Weihnachten; Frieren
+Nenne etwas, das man im Büro findet.
+= Computer, PC, Laptop, Rechner; Stift, Kugelschreiber, Kuli; Schreibtisch, Tisch; Drucker; Papier; Kaffeemaschine, Kaffee; Stuhl, Bürostuhl; Telefon; Kollegen; Tacker, Locher; Ordner; Büroklammer
+Nenne ein Wort, das man mit Italien verbindet.
+= Pizza; Pasta, Nudeln, Spaghetti; Rom; Eis, Gelato; Sonne; Urlaub; Wein; Meer, Strand; Mafia; Espresso, Kaffee, Cappuccino; Amore, Liebe; Venedig; Gardasee
+Nenne etwas, das rot ist.
+= Blut; Tomate; Rose; Erdbeere; Feuerwehr, Feuerwehrauto; Ampel; Apfel; Herz; Feuer; Kirsche; Ferrari; Lippenstift; Wein, Rotwein; Stoppschild; Marienkäfer
+Nenne etwas, wofür man nie genug Zeit hat.
+= Schlafen, Schlaf; Familie, Kinder; Sport; Freunde; Aufräumen, Putzen, Haushalt; Lesen; Hobbys, Hobby; Urlaub, Reisen; Sich selbst, mich, mich selbst; Entspannen, Ausruhen; Arbeit; Kochen; Liebe
+
+Nenne etwas, das man an der Kasse vergisst.
+= Geld, Bargeld, Geldbeutel, Portemonnaie, Geldbörse, Portmonee; Tüte, Tasche, Einkaufstasche, Beutel; Karte, EC-Karte, Bankkarte; PIN, Geheimzahl; Payback, Paybackkarte, Payback-Karte; Kassenbon, Bon, Kassenzettel; Pfandbon, Pfand; Wechselgeld; Milch; Danke sagen
+Nenne etwas, das laut ist.
+= Musik; Flugzeug; Kinder, Kind, Baby; Presslufthammer; Konzert; Motorrad; Trommel, Schlagzeug; Donner, Gewitter; Sirene; Bohrmaschine; Auto; Zug; Feuerwerk, Böller; Schreien
+Nenne ein typisch deutsches Gericht.
+= Schnitzel; Bratwurst, Wurst; Currywurst; Sauerkraut; Schweinebraten, Braten; Sauerbraten; Kartoffelsalat; Kartoffeln; Rouladen; Eisbein, Schweinshaxe, Haxe; Königsberger Klopse; Käsespätzle, Spätzle; Döner; Knödel, Klöße; Grünkohl
+Nenne etwas, das man heimlich macht.
+= Naschen, Süßigkeiten essen, Schokolade essen; Rauchen; Fremdgehen, Affäre; Furzen, Pupsen; Popeln, Nasebohren, in der Nase bohren; Trinken; Lauschen; Lästern; Geschenke kaufen; Weinen; Singen
+Nenne etwas, das man im Auto dabei hat.
+= Warndreieck; Verbandskasten, Erste-Hilfe-Kasten; Führerschein; Warnweste; Eiskratzer; Ersatzrad, Reserverad; Wasser; Sonnenbrille; Parkscheibe; Taschentücher; Müll; Handy; Papiere, Fahrzeugschein; Navi; Radio
+
+Nenne etwas, das man mit den Händen isst.
+= Pizza; Burger, Hamburger; Pommes; Döner; Brot, Brötchen; Chips; Hähnchen, Chicken Wings, Hähnchenkeule; Obst, Apfel, Banane; Sandwich; Eis; Tacos; Sushi
+Nenne etwas, das Kinder nicht gern essen.
+= Spinat; Brokkoli; Gemüse; Rosenkohl; Fisch; Salat; Pilze; Zwiebeln; Oliven; Leber; Spargel; Blumenkohl
+Nenne einen Beruf, vor dem man Respekt hat.
+= Arzt, Ärztin, Chirurg; Feuerwehrmann, Feuerwehr, Feuerwehrfrau; Polizist, Polizei, Polizistin; Krankenschwester, Pfleger, Krankenpfleger, Pflegekraft, Altenpfleger; Lehrer, Lehrerin; Pilot; Soldat; Richter; Erzieher, Erzieherin; Müllmann; Sanitäter, Notarzt; Dachdecker
+Nenne etwas, das man beim Fernsehen macht.
+= Essen, Snacken, Naschen; Chips essen, Chips; Einschlafen, Schlafen; Aufs Handy schauen, Handy; Liegen, auf dem Sofa liegen, Chillen; Kuscheln; Trinken; Bügeln; Stricken; Reden; Umschalten, Zappen
+Nenne etwas, das man aufschiebt.
+= Steuererklärung, Steuer; Putzen, Aufräumen, Hausputz; Arzttermin, Arzt, Zahnarzt, Arztbesuch; Hausaufgaben; Sport; Arbeit; Abwasch, Abwaschen, Spülen; Bügeln; Diät, Abnehmen; Termine; Aufstehen; Wäsche
+
+Nenne etwas, das ein Loch hat.
+= Käse, Schweizer Käse; Donut; Socke, Strumpf; Golfplatz; Nadel; Sieb; Hose; Knopf; Ring; Straße, Schlagloch; Wand; Zahn; Flöte; Bagel; Lochkarte, Locher; Reifen
+! Arsch, Arschloch, Po, Popo, Vagina
+Nenne etwas, das man bei Regen braucht.
+= Regenschirm, Schirm; Regenjacke, Jacke; Gummistiefel, Stiefel; Regenmantel; Auto; Dach; Mütze, Kapuze; Scheibenwischer; Handtuch; Gute Laune; Tee
+Nenne eine Sportart, die man gern im Fernsehen schaut.
+= Fußball; Tennis; Formel 1, Formel Eins; Biathlon; Skispringen; Handball; Boxen; Basketball; American Football, Football, NFL; Darts, Dart; Eishockey; Leichtathletik; Turnen; Radsport, Tour de France
+Nenne etwas, das in jede Handtasche gehört.
+= Lippenstift, Lippenpflegestift, Labello; Taschentücher, Tempo; Geldbeutel, Portemonnaie, Geldbörse, Geld, Portmonee; Handy; Schlüssel; Spiegel; Kaugummi; Tampon; Handcreme; Stift; Pflaster; Parfüm; Schminke, Make-up
+Nenne etwas, das man nicht leihen sollte.
+= Zahnbürste; Geld; Unterwäsche, Unterhose; Auto; Handy; Partner, Frau, Mann; Bücher, Buch; Zeit; Kleidung; Rasierer; Werkzeug
+
+Nenne etwas, das auf jeder Party fehlt, wenn es fehlt.
+= Musik; Alkohol, Bier; Getränke; Gäste, Leute, Freunde; Essen, Snacks, Chips; Gute Laune, Stimmung; Eiswürfel, Eis; Kuchen; DJ; Deko, Luftballons
+Nenne etwas, das man an einem Sonntag macht.
+= Ausschlafen, Schlafen; Tatort schauen, Tatort, Fernsehen, Netflix; Brunchen, Frühstücken, Brunch; Spazieren gehen, Spaziergang, Spazieren; Kuchen essen, Kaffee und Kuchen; Nichts, Nichts tun, Faulenzen, Chillen, Ausruhen, Entspannen; Kirche, in die Kirche gehen; Familie besuchen, Familie; Sport; Kochen; Brötchen holen
+Nenne ein Geräusch, das man hasst.
+= Wecker; Kreide auf Tafel, Kreide, Tafel, Fingernägel auf Tafel, quietschende Kreide, Tafel kratzen; Schmatzen; Bohrer, Zahnarztbohrer, Zahnarzt, Bohren, Bohrmaschine; Schnarchen; Quietschen; Mücke, Mückensummen; Schreien, Babygeschrei, Kindergeschrei; Sirene; Laubbläser; Styropor; Kratzen
+Nenne etwas, das man im Schwimmbad sieht.
+= Wasser; Rutsche; Bademeister; Badehose, Bikini, Badeanzug; Kinder; Becken, Schwimmbecken; Handtuch; Sprungturm, Sprungbrett; Pommes; Schwimmer; Schwimmflügel; Umkleide; Menschen
+Nenne etwas, das man faltet.
+= Papier; Wäsche, Kleidung, T-Shirt, Klamotten; Handtuch; Brief; Serviette; Hände; Zeitung; Origami, Papierflieger; Karte, Landkarte; Decke; Bettwäsche
+
+Nenne etwas, das man auf dem Weihnachtsmarkt kauft.
+= Glühwein; Gebrannte Mandeln, Mandeln; Lebkuchen, Lebkuchenherz; Bratwurst, Wurst; Kerzen; Crêpe, Crepes; Christbaumkugeln, Weihnachtskugeln, Kugeln; Schmuck; Maronen; Mütze; Geschenke; Punsch, Kinderpunsch; Schokofrüchte, Schokoapfel
+Nenne etwas, das klein und teuer ist.
+= Diamant; Ring, Ehering, Verlobungsring; Schmuck; Uhr, Rolex; Handy, iPhone; Gold; Trüffel; Parfüm; Kaviar; AirPods, Kopfhörer; Safran; Wohnung; Edelstein
+Nenne etwas, das man sagt, wenn das Telefon klingelt.
+= Hallo; Ja, Ja bitte; Name, Nachname, seinen Namen; Wer ist da, Wer ist dran; Geh mal ran, Geh ran, Telefon; Guten Tag; Moment; Nicht schon wieder, Wer ist das denn; Scheiße, Mist
+Nenne etwas, das grün ist.
+= Gras, Wiese, Rasen; Baum; Frosch; Blatt, Blätter; Ampel; Gurke; Apfel; Salat; Klee, Kleeblatt; Spinat; Pflanze; Die Grünen, Grünen; Krokodil; Kaktus; Wald
+Nenne etwas, worüber Paare streiten.
+= Geld; Haushalt, Putzen, Aufräumen, Abwasch; Kinder, Erziehung; Eifersucht; Essen, Was essen wir; Fernsehprogramm, Fernbedienung, Fernsehen; Schwiegermutter, Schwiegereltern; Zahnpasta, Zahnpastatube; Klodeckel, Klobrille, Toilettendeckel; Sex; Urlaub; Handy; Kleinigkeiten, Nichts; Müll
+
+Nenne etwas, das man im Bett macht.
+= Schlafen; Sex; Kuscheln; Lesen; Fernsehen, Netflix, Serien schauen; Träumen; Aufs Handy schauen, Handy; Liegen; Frühstücken, Essen; Schnarchen; Ausruhen
+Nenne etwas, das schnell kaputtgeht.
+= Glas, Gläser; Handy, Handydisplay, Display; Ei, Eier; Spielzeug; Socken; Strumpfhose; Porzellan, Geschirr, Teller, Vase; Regenschirm; Kopfhörer; Ladekabel; Drucker; Herz; Beziehung; Glühbirne
+Nenne etwas, das man mit Berlin verbindet.
+= Brandenburger Tor; Fernsehturm, Alex, Alexanderplatz; Hauptstadt; Mauer, Berliner Mauer; Döner; Currywurst; Bär; Party, Clubs, Berghain, Techno; Reichstag, Bundestag; Berliner, Pfannkuchen; Hertha, Hertha BSC; Kreuzberg; Dreck
+Nenne etwas, das man nie freiwillig macht.
+= Putzen, Klo putzen; Steuererklärung, Steuern zahlen, Steuern; Zahnarzt, zum Zahnarzt gehen; Arbeiten; Früh aufstehen, Aufstehen; Bügeln; Bungee-Jumping, Bungee; Abwaschen, Abwasch; Sterben; Aufräumen; Sport, Joggen; Hausaufgaben
+Nenne etwas, das in jeder Küche steht.
+= Herd, Ofen, Backofen; Kühlschrank; Spüle, Spülbecken; Tisch; Kaffeemaschine; Wasserkocher; Topf, Töpfe; Mikrowelle; Toaster; Spülmaschine, Geschirrspüler; Salz; Messer; Mülleimer
+
+Nenne einen Vorsatz fürs neue Jahr.
+= Abnehmen, Diät, weniger wiegen; Mehr Sport, Sport, Sport machen, Sport treiben; Nicht mehr rauchen, Rauchen aufhören, mit dem Rauchen aufhören, Rauchen; Gesünder essen, gesund essen, gesunde Ernährung, Gesünder leben; Weniger Alkohol, kein Alkohol, weniger trinken, Alkohol; Sparen, Geld sparen; Weniger Handy; Mehr Zeit für Familie, mehr Zeit mit Familie; Weniger Stress; Weniger arbeiten; Keine Vorsätze, Keinen, Nichts; Mehr lesen
+Nenne etwas, das man zweimal im Leben macht.
+= Heiraten; Kinder kriegen, Kinder bekommen, Kind bekommen; Umziehen, Umzug; Haus bauen, Haus kaufen; Auto kaufen; Führerschein; Laufen lernen; Windeln tragen, Windeln; Scheidung, sich scheiden lassen; Zähne bekommen, Zähne verlieren
+Nenne etwas, das man im Hotel mitgehen lässt.
+= Handtuch; Bademantel; Shampoo, Duschgel; Seife; Kugelschreiber, Stift, Kuli; Hausschuhe, Badeschuhe, Slipper, Schlappen; Kosmetik, Pflegeprodukte; Kleiderbügel; Schokolade; Nähset; Teebeutel, Kaffeekapseln; Klopapier; Nichts; Schlüssel, Zimmerkarte
+Nenne ein Tier, das man nicht im Haus haben will.
+= Spinne; Ratte; Maus; Schlange; Kakerlake; Mücke; Ameise; Silberfisch, Silberfischchen; Wespe; Marder; Waschbär; Motte; Floh; Krokodil; Löwe
+Nenne etwas, das man nach dem dritten Bier macht.
+= Viertes Bier trinken, noch ein Bier, viertes Bier, weitertrinken, noch eins trinken, noch eins, weiter trinken; Aufs Klo gehen, Klo, Pinkeln, Toilette, Pipi; Tanzen; Singen, Karaoke; Lallen; Schlafen; Nach Hause gehen; Taxi rufen, Taxi nehmen, Taxi; Lachen; Reden, Labern; Döner essen, Döner; Ex schreiben, Ex anrufen, der Ex schreiben; Torkeln; Kotzen

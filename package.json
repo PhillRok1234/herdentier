@@ -1,0 +1,13 @@
+{
+  "name": "herdentier",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "seed": "node tools/seed.mjs > supabase/seed.sql",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": { "@electric-sql/pglite": "0.6.3" }
+}
