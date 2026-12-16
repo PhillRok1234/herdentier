@@ -57,6 +57,13 @@ body.playing #title{opacity:0;transform:translateY(-12px)}
 #legend{position:absolute;right:8px;bottom:8px;font:400 18px/1 var(--sys);background:var(--paper);padding:4px 6px;box-shadow:0 0 0 3px var(--ink)}
 #legend:empty{display:none}
 /* Tafel unter der Weide */
+main{transition:transform .45s cubic-bezier(.3,.7,.3,1);will-change:transform}
+body.watching main{position:absolute;left:0;right:0;bottom:0;transform:translateY(calc(100% + 40px))}
+#cv{transition:none}
+#cv.zooming{transition:transform 2.4s cubic-bezier(.45,0,.25,1)}
+#skip{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:400 20px/1 var(--sys);color:var(--paper);text-shadow:2px 2px 0 var(--ink);opacity:0;transition:opacity .3s;pointer-events:none}
+body.watching #skip{opacity:1}
+body.watching #scene{cursor:pointer}
 main{position:relative;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto;padding:0 12px calc(14px + env(safe-area-inset-bottom))}
 .panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);box-shadow:0 0 0 3px var(--ink),6px 6px 0 3px var(--ink);padding:16px 16px 18px;margin-top:-6px;display:flex;flex-direction:column;gap:12px}
 h2{font:400 clamp(34px,9.4vw,48px)/.95 var(--sys);letter-spacing:0;text-wrap:balance}
@@ -115,7 +122,7 @@ details.past{border:0} details.past>summary{font:400 22px/1.1 var(--sys);padding
 <div id="scene" aria-hidden="true">
   <canvas id="cv"></canvas>
   <div id="title"><h1>Sheeple</h1><p>the daily flock</p></div>
-  <div id="pens"></div><div id="legend"></div>
+  <div id="pens"></div><div id="legend"></div><div id="skip">tap to skip</div>
 </div>
 <main><div id="app" class="panel" aria-live="polite"></div></main>
 <script>
@@ -178,7 +185,7 @@ const Stage = window.Stage = (() => {
     paintBg();
     if (!clouds.length) { const r = seeded(3); for (let i = 0; i < 4; i++) clouds.push({ img: cloudSprite(r), x: r() * W, y: 4 + r() * (SKY * .45), v: .6 + r() * 1.2 }); }
     for (const c of clouds) c.y = Math.min(c.y, Math.max(2, SKY - 18));
-    for (const s of sheep) { s.x *= sx; s.y *= sy; s.way = s.way.map(([x, y]) => [x * sx, y * sy]); }
+    for (const s of sheep) { s.x *= sx; s.y *= sy; s.way = s.way.map(([x, y]) => [x * sx, y * sy]); if (s.home) s.home = { x: s.home.x * sx, y: s.home.y * sy, w: s.home.w * sx, h: s.home.h * sy }; }
     if (pens.length) placePens(pens.map(p => p.data), false);
   }
   const herdBox = () => ({ x: 4, y: SKY + PEN_H + 10, w: W - 8, h: H - SKY - PEN_H - 14 });
@@ -208,10 +215,10 @@ const Stage = window.Stage = (() => {
   function herd(people, withMe) {
     layout(); open = false; pens = []; pensEl.classList.remove('open'); pensEl.replaceChildren();
     count(scale(people));
-    for (const s of sheep) if (s !== me) { s.home = herdBox(); if (s.y <= H) s.way = []; }
+    for (const s of sheep) if (s !== me) { s.home = herdBox(); if (s.y <= H) { s.way = []; if (s.y < s.home.y) [s.x, s.y] = inBox(s.home); } }
     if (withMe && !me) { me = spawn('me', [W / 2, H + 6]); me.way = [[W / 2, SKY + PEN_H + (H - SKY - PEN_H) / 2 + 4]]; me.speed = 22; sheep.push(me); }
     if (!withMe && me) { sheep.splice(sheep.indexOf(me), 1); me = null; }
-    if (me) { me.kind = 'me'; me.home = herdBox(); }
+    if (me) { me.kind = 'me'; me.home = herdBox(); if (me.y < me.home.y) { me.way = []; [me.x, me.y] = [W / 2, SKY + PEN_H + (H - SKY - PEN_H) / 2 + 4]; } }
   }
   function run(r) {
     layout();
@@ -234,13 +241,13 @@ const Stage = window.Stage = (() => {
     if (me) {
       const p = pens.find(p => p.data.mine);
       me.kind = r.outcome === 'counted' && r.points < 8 ? 'black' : 'me';
-      if (p) send(me, p, true, still ? 0 : .7); else me.home = herdBox();
+      if (p) send(me, p, true, still ? 0 : 1.2); else me.home = herdBox();
     }
   }
   function send(s, p, mine, wait = 0) {
     if (!s) return;
     const gate = [p.x + p.w / 2, p.y + p.h + 3], inner = { x: p.x + 2, y: p.y + 5, w: p.w - 4, h: p.h - 8 };
-    s.home = inner; s.way = [gate, [gate[0], gate[1] - 6], inBox(inner)]; s.speed = R(34, 50); s.delay = mine ? wait : R(0, .9) + Math.abs(s.x - gate[0]) / W * .5;
+    s.home = inner; s.way = [gate, [gate[0], gate[1] - 6], inBox(inner)]; s.speed = R(22, 32); s.delay = mine ? wait : .5 + R(0, 1.4) + Math.abs(s.x - gate[0]) / W * .6;
     if (still) { [s.x, s.y] = s.way.at(-1); s.way = []; }
   }
   function fence(g) {
@@ -293,7 +300,16 @@ const Stage = window.Stage = (() => {
   const advance = sec => { for (let t = 0; t < sec; t += .05) simulate(.05); draw(performance.now()); };   // for tests
   new ResizeObserver(() => layout()).observe($('#scene'));
   layout(); requestAnimationFrame(tick);
-  return { herd, run, advance, fit: layout };
+  // Kamera: nah am eigenen Schaf starten, dann herausfahren
+  function zoomOut() {
+    if (still || !me) return;
+    cv.classList.remove('zooming');
+    cv.style.transformOrigin = `${me.x * PX}px ${Math.min(me.y, H) * PX}px`;
+    cv.style.transform = 'translateX(-50%) scale(2.6)';           // erst nah an deinem Schaf …
+    setTimeout(() => { cv.classList.add('zooming'); cv.style.transform = 'translateX(-50%) scale(1)'; }, 650);   // … dann langsam raus
+  }
+  const arrived = () => { const moving = sheep.filter(s => s.way.length && s.speed > 20); return sheep.length ? 1 - moving.length / sheep.length : 1; };
+  return { herd, run, advance, fit: layout, zoomOut, arrived };
 })();
 
 /* ---------- the game ---------- */
@@ -383,8 +399,8 @@ async function practice(ev) {
   questionScreen({ head: kicker(`practice · day ${q.day} · `, ...asked(q.asked)), question: q.question, left: S.seconds,
     submit: async t => practiceReveal(await api('practice_answer', { day: q.day, idx: q.idx, answer: t })) });
 }
-function practiceReveal(r) {
-  Stage.run(r);
+async function practiceReveal(r) {
+  await watch(r);
   const [head, text] = r.outcome === 'empty' ? ["time's up", 'no answer, no points.']
     : r.outcome === 'blocked' ? ["doesn't count", "we don't take that answer here."]
     : !r.votes ? ['black sheep', `nobody said “${r.answer}” on day ${r.day}.`]
@@ -395,8 +411,24 @@ function practiceReveal(r) {
     el('div', { class: 'actions pair' }, el('button', { onclick: practice }, '▶ another'), el('button', { class: 'plain', onclick: load }, 'back')));
   h.focus({ preventScroll: true });
 }
-function reveal(r) {
-  steps(); Stage.run(r);
+// Weide groß zeigen, Schafe laufen lassen, dann Ergebnis. Tippen auf die Weide überspringt.
+function watch(r) {
+  return new Promise(done => {
+    if (still) { Stage.run(r); return done(); }
+    clearInterval(timer);
+    document.body.classList.add('watching');
+    let finished = false;
+    const end = () => { if (finished) return; finished = true; clearInterval(check); $('#scene').onclick = null; document.body.classList.remove('watching'); setTimeout(() => Stage.fit(), 480); done(); };
+    setTimeout(() => {
+      Stage.fit(); Stage.run(r); Stage.zoomOut();
+      $('#scene').onclick = end;
+    }, 460);
+    const t0 = performance.now();
+    const check = setInterval(() => { const t = performance.now() - t0; if ((t > 4200 && Stage.arrived() > .93) || t > 7500) end(); }, 150);
+  });
+}
+async function reveal(r) {
+  steps(); await watch(r);
   const [head, text] = verdict(r), last = S.results.length === S.perDay, h = el('h2', { tabindex: -1 }, head);
   show(kicker(r.question), el('div', { class: 'score' }, el('span', { class: 'tag big' }, String(r.points)), h), el('p', {}, text), boardOf(r, 4),
     el('div', { class: 'actions' }, el('button', { onclick: last ? load : ask }, last ? '▶ see your day' : '▶ next question')));

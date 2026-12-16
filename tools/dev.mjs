@@ -23,6 +23,10 @@ await db.query(`select set_config('herd.now', '', false)`);
 
 createServer(async (req, res) => {
   const path = req.url.split('?')[0];
+  if (req.method === 'GET' && path === '/phone') {     // Handyrahmen zum Testen im Desktop-Browser
+    res.writeHead(200, { 'content-type': 'text/html' });
+    return res.end('<body style="margin:0;background:#222;display:grid;place-items:center;height:100vh"><iframe id="f" src="/" style="width:375px;height:700px;border:0"></iframe></body>');
+  }
   if (req.method === 'GET' && path.startsWith('/fonts/')) {
     try { res.writeHead(200, { 'content-type': 'font/ttf' }); return res.end(readFileSync(new URL('../docs' + path.replace(/\.\./g, ''), import.meta.url))); } catch { res.writeHead(404); return res.end(); }
   }
