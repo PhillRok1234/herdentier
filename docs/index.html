@@ -380,7 +380,20 @@ const list = rs => rs.map(r => el('details', {}, el('summary', {}, el('span', {}
   el('small', {}, r.answer ? `you: ${r.answer}` : r.board[0] ? `top: ${r.board[0].label}` : 'no answer')), el('span', { class: 'tag' }, r.answer || !r.board[0] ? String(r.points) : '–')), boardOf(r)));
 const past = () => el('section', { style: 'display:grid;gap:12px;margin-top:8px' }, el('h3', {}, S.yesterday.played ? `yesterday's final: ${nf(S.yesterday.sum)} / ${S.maxPoints}` : 'how the flock answered yesterday'), el('div', {}, list(S.yesterday.results)));
 let lastSum;
-function finish() {
+async function refresh(ev) {
+  const btn = ev.currentTarget, before = S.sum, rank = S.betterThan;
+  btn.disabled = true; btn.textContent = 'checking…';
+  try { S = await api('state'); }
+  catch { btn.disabled = false; btn.textContent = 'no signal · try again'; return; }
+  if (!S.done) return start();
+  const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const note = S.sum > before ? `score went up: ${nf(before)} → ${nf(S.sum)} (${t})`
+    : S.sum < before ? `score went down: ${nf(before)} → ${nf(S.sum)} (${t})`
+    : S.betterThan != null && S.betterThan !== rank ? `same score, but now better than ${S.betterThan}% (${t})`
+    : `no change yet · the flock is still voting (${t})`;
+  finish(note);
+}
+function finish(note) {
   document.body.classList.add('playing'); steps(); const avg = S.sum / S.perDay; Stage.herd(Math.max(0, S.players - 1), true);
   const share = el('button', { onclick: async () => {
     const text = `Sheeple #${S.day} 🐑 ${S.sum}/${S.maxPoints}\n${S.results.map(r => r.points >= 75 ? '🟩' : r.points >= 30 ? '🟨' : '⬛').join('')}\n${LOCAL ? location.href : 'https://tinyurl.com/playsheeple'}`;
@@ -391,7 +404,8 @@ function finish() {
     el('p', {}, `out of ${S.maxPoints}. still moving until the reset in ${untilReset()}.`),
     S.betterThan != null && el('p', {}, `better than ${S.betterThan}% of ${nf(S.players)} sheep today.`),
     S.streak > 1 && el('p', {}, `${S.streak}-day streak.`),
-    el('div', { class: 'actions' }, share, el('button', { class: 'plain', onclick: load }, 'refresh score')),
+    el('div', { class: 'actions' }, share, el('button', { class: 'plain', onclick: refresh }, 'refresh score')),
+    note && el('p', { class: 'note', role: 'status' }, note),
     el('div', {}, list(S.results)), S.yesterday && past());
   lastSum = S.sum;
   poll = setInterval(async () => { if (document.hidden || document.querySelector('details[open]')) return; try { S = await api('state'); S.done ? (S.sum !== lastSum && finish()) : start(); } catch {} }, 60000);
