@@ -1,115 +1,114 @@
 # Format: question, then "=" with answer groups (groups separated by ;, spellings by ,).
 # First spelling = label on the board. "!" = answers that never count for this question.
 # Five questions per day, in this order. Only ever APPEND new questions at the bottom.
+# Rule of thumb: 6-10 plausible answers, none that obviously takes more than a third.
 
-Name something people hit.
-= Nail, Nails, Hammer; Ball, Tennis ball, Golf ball, Baseball; Snooze, Snooze button, Alarm, Alarm clock; Drum, Drums, Drum kit; Punching bag, Punchbag, Boxing bag, Bag; The gym, Gym; Rock bottom; Jackpot; Target; Piñata, Pinata; Wall; Brakes, The brakes; Button; Road, The road; Sack, The sack, Hay, The hay
-! Wife, Women, Woman, Kids, Child, Children, Kid, Girlfriend, Husband, Dog, Animals, People, Partner
-Name the first thing you do in the morning.
-= Wake up, Get up, Waking up; Coffee, Drink coffee, Make coffee; Check phone, Phone, Look at phone, Check my phone; Bathroom, Pee, Toilet, Go to the bathroom, Loo, Wee; Brush teeth, Brush my teeth, Teeth; Shower, Take a shower; Snooze, Hit snooze; Stretch, Yawn; Breakfast, Eat breakfast; Open eyes, Open my eyes; Turn off alarm, Alarm
-Name an animal you'd visit first at the zoo.
-= Lion, Lions; Elephant; Monkey, Monkeys, Gorilla, Chimp, Chimpanzee, Ape; Giraffe; Penguin, Penguins; Tiger; Panda; Bear; Polar bear; Zebra; Sea lion, Seal, Seals; Flamingo; Hippo, Hippopotamus; Snake, Reptiles
-Name something you always find in a fridge.
-= Milk; Butter; Cheese; Eggs, Egg; Beer; Water; Ketchup; Mustard; Yogurt, Yoghurt; Juice, Orange juice; Leftovers; Mayo, Mayonnaise; Ham, Meat; Vegetables, Veggies; Light, A light; Wine
-Name an excuse for being late.
-= Traffic, Stuck in traffic; Overslept, Slept in, Alarm didn't go off; Train, Train delay, Bus, Missed the bus, Public transport, Delays; Kids, The kids; Lost keys, Keys, Couldn't find keys; Weather, Snow, Rain; Parking; Car trouble, Car broke down, Flat tyre, Flat tire; Dog, The dog; Got lost, Lost
+Name something people pretend to know about.
+= Wine; Politics, Current affairs, The news; Cars, Engines; Football, Soccer, Sport, Sports; Art; Music; Stocks, Investing, Crypto, Bitcoin, The stock market, Finance; History; Cooking, Food; Films, Movies, Cinema; Science; Computers, Technology, Tech, AI; Books, Literature
+Name something that's hard to do quietly.
+= Eat crisps, Eating crisps, Crisps, Eat chips, Chips; Sneeze, Sneezing; Laugh, Laughing; Open a packet, Open a wrapper, Unwrap sweets, Unwrap something, Wrapper; Cough, Coughing; Sex; Walk in heels, Heels; Close a door, Shut a door, Door; Burp, Burping; Fart, Farting; Cry, Crying; Sing, Singing; Eat an apple, Apple
+Name something you'd find in a teenager's bedroom.
+= Dirty clothes, Clothes, Laundry, Dirty laundry, Clothes on the floor; Mess; Phone; Posters, Poster; Dirty dishes, Plates, Cups, Mugs, Dishes; Computer, Gaming PC, Laptop, Xbox, Playstation, Console; Bed; Smell, Bad smell, Stink; Headphones, Earbuds; Energy drinks, Energy drink, Cans; Socks, Dirty socks; Makeup, Make up; Teenager, Them; Food, Snacks, Wrappers, Rubbish
+Name a reason to cancel plans at the last minute.
+= Sick, Ill, Illness, Feeling ill, Not feeling well, Covid; Tired, Too tired, Exhausted; Work, Working late; Kids, Child, Babysitter, Sick kid; Weather, Rain, Snow; Better offer, Better plans, Something better; Money, Broke, No money; Hangover, Hungover; Forgot; Lazy, Can't be bothered, Not in the mood; Car broke down, Car trouble; Family emergency, Emergency
+Name something people do to look busy at work.
+= Type, Typing, Type loudly; Walk around, Walk around with papers, Carry papers, Carry a folder; Fake phone call, Phone call, Pretend to be on the phone, Phone; Check emails, Emails, Email; Frown, Look serious, Stare at the screen; Spreadsheet, Open a spreadsheet, Excel; Carry a laptop, Laptop; Meetings, Book a meeting; Sigh; Take notes, Write notes, Notes; Shuffle papers, Papers
 
-Name something you pack for a holiday.
-= Suitcase; Sunscreen, Sun cream, Suncream; Swimsuit, Swimwear, Bikini, Trunks, Swimming costume; Passport; Toothbrush; Book; Phone; Charger, Phone charger; Money, Cash; Clothes; Sunglasses; Camera; Towel; Underwear, Pants, Socks
-Name something sticky.
-= Glue, Superglue; Honey; Gum, Chewing gum, Bubble gum; Tape, Sticky tape, Duct tape, Sellotape, Scotch tape; Syrup, Maple syrup; Jam; Candy, Sweets, Lollipop; Sap, Tree sap; Toffee, Caramel; Plaster, Band-aid, Bandaid; Sticker, Stickers; Slime; Peanut butter
-Name a pizza topping.
-= Pepperoni; Cheese, Mozzarella, Extra cheese; Mushrooms, Mushroom; Pineapple; Ham; Olives, Olive; Onions, Onion; Peppers, Pepper, Bell pepper; Sausage; Anchovies; Bacon; Chicken; Jalapeños, Jalapenos, Jalapeno; Tomato, Tomatoes; Spinach
-Name something people lose all the time.
-= Keys; Phone; Wallet, Purse; Glasses, Sunglasses; Socks, Sock, Odd sock; Remote, TV remote, Remote control; Umbrella; Hair; Patience, Temper; Money; Pen, Pens; Earbuds, Airpods, Headphones; Hair tie, Hair ties, Bobble; Mind; Track of time, Time
-Name something that annoys neighbours.
-= Noise, Loud music, Music; Barking, Barking dog, Dog, Dogs; Parties, Party; Drilling, DIY, Building work, Renovations; Lawn mower, Mowing, Leaf blower; Kids, Children, Screaming kids; Parking, Parked cars, Car; Bins, Rubbish, Trash, Garbage; Smoke, Smoking, BBQ, Barbecue; Trees, Hedges, Overgrown hedge; Arguing, Fighting, Shouting
+Name something grandparents always say.
+= You've grown, Look how big you are, You've gotten so big, How you've grown; Eat more, Have some more, Are you hungry, You're too thin; Back in my day, In my day, When I was your age; When are you getting married, Any girlfriend, Any boyfriend, Are you seeing anyone; Call more often, You never call, You never visit; Put a jumper on, Put a coat on, Wrap up warm; Kids these days; Be careful; I love you, Love you; Turn it down, Too loud; Go to bed
+Name something that's better cold.
+= Pizza, Leftover pizza, Cold pizza; Beer; Water; Ice cream; Drink, Drinks, Coke, Soda, Fizzy drinks; Pillow, The other side of the pillow; Revenge; Milk; Watermelon, Fruit, Grapes; Shower, Cold shower; Wine, White wine; Weather, Winter; Leftovers
+Name something people collect.
+= Stamps; Coins; Cards, Trading cards, Pokemon cards, Football cards; Shoes, Trainers, Sneakers; Magnets, Fridge magnets; Records, Vinyl; Books; Stickers; Mugs, Cups; Dust; Teddies, Soft toys, Teddy bears, Plushies; Rocks, Stones, Shells; Art, Paintings; Watches; Cars; Lego; Comics; Postcards
+Name a smell people love.
+= Coffee; Fresh bread, Bread, Baking, Bakery; Rain, After rain, Petrichor; Cut grass, Freshly cut grass, Grass; Petrol, Gasoline, Gas; Baby, Babies, Baby's head, New baby; Perfume, Cologne, Aftershave; Books, Old books, New books; Bacon; Clean laundry, Laundry, Washing, Fresh laundry; Flowers, Roses; Candles; Cookies, Cake; New car, New car smell; Christmas tree, Pine; BBQ, Barbecue; Sea, Ocean, Sea air
+Name something you'd do if you won the lottery.
+= Buy a house, House, New house, Pay off the mortgage, Mortgage; Quit my job, Quit, Stop working, Retire; Travel, Travel the world, World trip; Buy a car, Car, New car, Sports car; Holiday, Go on holiday, Vacation; Pay off debts, Pay debts, Debt; Give to family, Family, Help family, Share with family; Charity, Give to charity, Donate; Party, Celebrate, Throw a party; Invest, Save, Save it; Buy an island, Island; Yacht, Boat; Scream, Cry, Faint
 
-Name something you only do in winter.
-= Ski, Skiing, Go skiing; Sledding, Sledging, Sled, Sledge, Tobogganing; Build a snowman, Snowman; Snowball fight, Snowballs; Ice skate, Ice skating, Skating; Snowboard, Snowboarding; Shovel snow, Shovelling snow, Shoveling snow; Drink hot chocolate, Hot chocolate; Wear a coat, Coat, Wear gloves, Scarf; Christmas, Celebrate Christmas; Turn on the heating, Heating; Scrape the windscreen, Scrape ice, De-ice the car
-Name something you find in every office.
-= Computer, Computers, PC, Laptop; Desk, Desks; Chair, Office chair; Printer; Paper; Coffee machine, Coffee, Kettle; Pen, Pens; Phone, Telephone; Stapler; Coworkers, Colleagues, People; Water cooler; Plant, Plants; Boss; Paperclips, Paper clip
-Name a word you associate with Italy.
-= Pizza; Pasta, Spaghetti; Rome; Gelato, Ice cream; Wine; Venice; Mafia; Football, Soccer; Coffee, Espresso, Cappuccino; Sun, Sunshine; Love, Romance, Amore; Fashion; Colosseum; Ferrari; Leaning tower, Pisa
-Name something red.
-= Apple; Blood; Rose, Roses; Strawberry; Fire truck, Fire engine; Stop sign; Tomato; Heart; Cherry; Fire; Lipstick; Ferrari; Ladybug, Ladybird; Santa, Father Christmas; Traffic light, Stop light; Post box, Postbox, Mailbox
-Name something you never have enough time for.
-= Sleep, Sleeping; Family; Exercise, Gym, Working out, Sport; Friends; Reading, Books; Hobbies, Hobby; Cleaning, Housework, Chores; Holidays, Vacation, Travel; Myself, Me, Me time; Relaxing, Rest; Cooking; Love, Dating; Work
+Name an excuse for not doing homework.
+= The dog ate it, Dog ate it, Dog; Forgot, I forgot; Sick, Ill, I was sick; Didn't understand it, Didn't get it, Too hard; Left it at home, Left it at home, At home; No internet, Wifi, Internet was down, Computer broke, Laptop broke; Too busy, No time, Busy; Didn't know, Didn't know we had any; Lost it; Family emergency, Family; Football, Training, Practice; Did it but, Printer, Printer broke
+Name something you'd find under a sofa.
+= Coins, Money, Change; Crumbs, Food; Remote, TV remote, Remote control; Dust, Dust bunnies; Toys, Lego; Socks, Sock; Hair ties, Hair tie, Hair bobble, Bobble; Pens, Pen; Popcorn; Phone; Hair, Dog hair, Pet hair; Keys; Spider, Bugs; Cat, Dog
+Name something people talk to.
+= Pets, Dog, Cat, Their pets, Animals; Plants, Their plants, Flowers; Themselves, Myself, Yourself; TV, The TV, Television; Car, Their car; Alexa, Siri, Google, AI, Chatbot, ChatGPT; God; Mirror; Baby, Babies; Computer, Laptop; Food; Ghosts; Fridge
+Name something people get nervous about.
+= Exams, Exam, Tests, Test, Results; Flying, Flights, Plane; Job interview, Interview, Interviews; Dentist, The dentist; Public speaking, Speeches, Speech, Presentations, Presentation; First date, Date, Dates; Wedding, Getting married; Driving test, Driving; Doctor, Hospital; Money, Bills; Meeting the parents, Parents; Spiders; Heights; New job, First day
+Name something that comes in pairs.
+= Socks; Shoes; Eyes; Twins; Earrings; Gloves; Ears; Chopsticks; Hands; Dice; Shoelaces; Contact lenses, Contacts; Glasses; Headphones, Earbuds, Airpods; Couples, Couple; Lungs; Jeans, Trousers, Pants
 
-Name something people forget at the supermarket.
-= Bags, Shopping bags, Bag; Milk; Wallet, Purse, Money; Shopping list, List; Bread; Eggs; Card, Bank card, Loyalty card; Receipt; Change; Toilet paper, Loo roll, Toilet roll; Car, Where they parked; Kids, Child
-Name something loud.
-= Music; Plane, Airplane, Aeroplane, Jet; Baby, Babies, Crying baby; Kids, Children; Thunder; Fireworks; Concert; Motorbike, Motorcycle; Siren, Ambulance, Police siren; Train; Drums; Alarm, Alarm clock; Jackhammer, Drill; Lion, Roar; Truck, Lorry
-Name a typical British dish.
-= Fish and chips, Fish n chips, Fish & chips; Roast dinner, Sunday roast, Roast; Full English, English breakfast, Fry up; Bangers and mash, Sausage and mash; Shepherd's pie, Cottage pie; Beans on toast; Pie, Steak pie, Pie and mash; Yorkshire pudding, Yorkshires; Toad in the hole; Scone, Scones; Haggis; Curry, Tikka masala, Chicken tikka masala; Sandwich, Chip butty
-Name something people do in secret.
-= Eat, Snack, Eat chocolate, Eat sweets; Smoke, Smoking; Cheat, Affair; Fart; Pick nose, Pick their nose, Nose picking; Drink; Cry; Sing, Sing in the shower; Gossip; Shop, Online shopping; Dance; Read diary, Snoop
-Name something you keep in your car.
-= Sunglasses; Phone charger, Charger, Cable; Tissues; Water, Water bottle; First aid kit; Spare tyre, Spare tire, Spare wheel; Umbrella; Ice scraper, Scraper; Change, Coins, Money; Snacks; Rubbish, Trash, Wrappers; Jacket, Coat, Blanket; Jump leads, Jumper cables; Map; Air freshener
+Name something people do when stuck in traffic.
+= Sing, Sing along; Check phone, Phone, Text, Texting; Swear, Curse, Shout, Get angry, Rage; Eat, Snack; Pick nose, Nose picking; Listen to the radio, Radio, Music, Podcast, Listen to music; Call someone, Phone call, Make calls; Honk, Beep, Use the horn; Sigh; Makeup, Do makeup, Put on makeup; Daydream, Think; Look at other drivers, People watch; Drum on the wheel
+Name something you do when nobody's watching.
+= Dance, Dancing; Sing, Singing; Pick nose, Pick my nose, Nose; Eat, Snack, Eat junk food; Talk to myself, Talk to yourself; Fart; Cry, Crying; Scratch, Scratch my bum; Nap, Sleep; Smell my armpits, Sniff; Pull faces, Make faces, Look in the mirror; Eat from the fridge, Drink from the carton; Nothing
+Name something people do on their birthday.
+= Eat cake, Cake, Birthday cake; Party, Have a party, Throw a party; Blow out candles, Candles; Open presents, Presents, Gifts; Go out for dinner, Dinner, Eat out, Restaurant; Drink, Get drunk, Go out drinking; Feel old, Get older, Age; Make a wish, Wish; Celebrate; Sleep in, Relax; Read cards, Cards, Messages; Cry; Nothing; Take a day off, Day off
+Name something you'd take to a desert island.
+= Knife, Pocket knife, Swiss army knife, Machete; Water; Phone; Book, Books; Partner, Wife, Husband, Girlfriend, Boyfriend, Family; Food; Lighter, Matches, Fire; Music, Speaker; Dog, Pet; Boat; Sunscreen, Suncream; Tent; Fishing rod; Hammock; Rope; Satellite phone; Netflix
+Name a reason to go back home right after leaving.
+= Forgot phone, Phone; Forgot keys, Keys; Forgot wallet, Wallet, Purse; Check the oven, Oven, Cooker, Stove; Check the door, Door, Lock the door; Lights, Turn off the lights; Iron, Hair straighteners, Straighteners, Curling iron; Toilet, Bathroom, Need the loo, Pee; Forgot something; Bag; Glasses, Sunglasses; Coat, Jacket, Umbrella; Kids, Forgot the kids; Dog, Feed the dog
 
-Name something you eat with your hands.
-= Pizza; Burger, Hamburger; Fries, Chips; Sandwich; Chicken wings, Wings, Chicken; Hot dog; Apple, Fruit, Banana; Tacos, Taco; Crisps, Chips and dip; Popcorn; Ribs; Corn, Corn on the cob; Sushi; Cookies, Biscuits
-Name a food kids hate.
-= Broccoli; Sprouts, Brussels sprouts; Spinach; Vegetables, Veg, Veggies; Peas; Fish; Mushrooms; Liver; Cabbage; Onions; Olives; Cauliflower; Carrots; Salad; Tomatoes
-Name a job people respect.
-= Doctor, Doctors, Surgeon; Nurse, Nurses; Firefighter, Fireman, Firemen; Teacher, Teachers; Police, Police officer, Policeman, Cop; Soldier, Military, Army; Paramedic; Pilot; Judge; Scientist; Lawyer; Carer, Care worker; Farmer; Bin man, Garbage collector, Binman
-Name something you do while watching TV.
-= Eat, Snack, Snacking, Eating; Sleep, Fall asleep, Nap; Phone, Scroll, Check phone, On my phone; Drink; Talk, Chat; Cuddle; Knit, Knitting; Iron, Ironing; Fold laundry, Laundry; Exercise; Relax, Chill, Lie on the sofa; Change channel, Channel surf, Flick through channels
-Name something people put off.
-= Taxes, Tax return, Paperwork; Cleaning, Housework, Chores; Dentist, Doctor, Dentist appointment; Homework; Exercise, Gym, Diet; Work; Laundry, Washing; Dishes, Washing up; Ironing; Calling mum, Calling mom, Phone calls; Bills; Getting up, Waking up
+Name something you'd hate to hear the pilot say.
+= Oops, Uh oh, Oh no; We're going down, Going down, Brace, Brace for impact; Mayday; Crash, We're going to crash; I'm new, First flight, First day, It's my first time; Engine failure, Engine, We've lost an engine; Out of fuel, Fuel, No fuel; Turbulence; Delay, Delayed, Diversion, We're diverting; Where are we, We're lost, Lost; Goodbye, Bye, Sorry; Is there a pilot on board; Wrong way
+Name something people do right after waking up from a nap.
+= Yawn; Stretch; Check phone, Phone; Check the time, Look at the clock, Time; Drink water, Drink, Water; Eat, Snack; Pee, Toilet, Bathroom; Go back to sleep, Sleep more, Snooze; Feel confused, Confused, Wonder what day it is; Feel groggy, Groggy, Grumpy; Coffee; Rub eyes; Get up
+Name a job you'd never want.
+= Sewer worker, Sewage, Sewers; Toilet cleaner, Cleaning toilets, Cleaner; Bin man, Garbage collector, Rubbish collector, Garbage; Undertaker, Mortician, Funeral director, Coroner; Politician, Prime minister, President; Telemarketer, Call centre, Call center, Sales; Dentist; Teacher; Police, Police officer, Cop; Accountant; Pest control, Exterminator; Lawyer; Soldier, Army; Window cleaner, Skyscraper window cleaner; Proctologist
+Name something people bring to a picnic.
+= Blanket, Picnic blanket, Rug; Sandwiches, Sandwich; Food; Drinks; Basket, Picnic basket, Hamper; Wine, Prosecco; Fruit, Strawberries, Grapes; Crisps, Chips; Ball, Frisbee; Cake; Cooler, Cool box, Cool bag; Cheese; Sausage rolls, Pork pies; Plates, Cutlery, Napkins; Sun cream, Sunscreen
+Name something parents say to kids all the time.
+= No; Clean your room, Tidy your room; Because I said so; Be careful; Eat your vegetables, Eat your veg, Finish your plate, Eat your dinner; Stop it, Stop; Go to bed, Bedtime; Brush your teeth; Put your phone down, Get off your phone, Screen time; Hurry up; I love you, Love you; Say please, Say thank you, Manners; Do your homework, Homework; Ask your mother, Ask your dad, Ask your father, Ask your mum
 
-Name something with a hole in it.
-= Donut, Doughnut; Cheese, Swiss cheese; Sock, Socks; Bagel; Golf course, Golf; Needle; Ring; Button; Jeans; Polo, Polo mint, Cheerio; Bucket; Straw; Hose; Tyre, Tire; Sieve, Colander
-! Arse, Ass, Butt, Bum, Vagina
-Name something you need when it rains.
-= Umbrella, Brolly; Raincoat, Coat, Jacket, Rain jacket; Wellies, Wellington boots, Rain boots, Boots; Hood; Car; Roof, Shelter; Windscreen wipers, Wipers, Windshield wipers; Towel; Poncho; Hat; Tea; Patience
-Name a sport people love to watch on TV.
-= Football, Soccer; Tennis, Wimbledon; Formula 1, F1, Formula One; Rugby; Cricket; American football, NFL; Basketball, NBA; Golf; Boxing; Darts; Snooker; Baseball; Ice hockey, Hockey; Olympics, Athletics
-Name something everyone has in their handbag.
-= Lipstick, Lip balm, Lip gloss, Chapstick; Tissues; Purse, Wallet; Phone; Keys; Mirror; Gum, Chewing gum; Pen; Hand cream; Tampons, Tampon, Pads; Hand sanitiser, Hand sanitizer; Makeup, Make up; Hairbrush, Comb; Snacks
-Name something you should never lend.
-= Toothbrush; Money, Cash; Car; Underwear, Pants, Knickers; Phone; Partner, Wife, Husband, Girlfriend, Boyfriend; Books, Book; Clothes; Razor; Password, Passwords; Tools; Credit card, Card
+Name something people lie about.
+= Age; Weight; Salary, Money, How much they earn; Height; Being fine, I'm fine, Feelings; Where they were, Whereabouts; Being sick, Sick, Calling in sick; Homework, Doing homework; Being busy, Busy; Experience, CV, Resume; Their relationship, Being single, Relationship status; Reading the terms, Terms and conditions; How many drinks, Drinking; Being on the way, On my way
+Name something you need patience for.
+= Kids, Children, Toddlers, Teenagers; Queue, Queues, Waiting in line, Lines; Traffic; Fishing; Cooking, Baking, Bread; Learning, Learning an instrument, Learning a language; Christmas; Results, Exam results; Love, Dating; Bus, Train, Public transport; Customer service, Call centre, On hold; Gardening, Plants; Puzzles, Jigsaw; Parents, Elderly parents; Internet, Wifi, Downloads
+Name something people do at a wedding.
+= Dance, Dancing; Cry, Crying; Drink, Get drunk; Eat; Kiss; Speeches, Give a speech, Speech; Take photos, Photos, Pictures; Catch the bouquet, Throw the bouquet, Bouquet; Cheer, Clap; Sing; Say I do, Vows; Cut the cake, Cake; Gossip, Judge the dress; Fight, Argue
+Name something that's hard to stop once you start.
+= Eating crisps, Crisps, Chips, Eating; Laughing, Laugh, Giggling; Chocolate, Eating chocolate, Sweets; Netflix, Binge watching, Watching TV, TV, A series; Scrolling, Social media, TikTok, Phone, Scrolling on my phone; Crying; Smoking; Gossiping, Gossip; Hiccups; Talking; Scratching, Itching; Drinking; Gambling; Video games, Gaming
+Name something associated with pirates.
+= Parrot; Eye patch, Eyepatch; Hook, Hook hand; Ship, Boat; Treasure, Gold, Treasure chest; Sword, Cutlass; Rum; Peg leg, Wooden leg; Flag, Skull and crossbones, Jolly Roger; Arrr, Arr, Ahoy; Captain Hook; Jack Sparrow, Johnny Depp; Map, Treasure map; Plank, Walk the plank; Beard
 
-Name something every party needs.
-= Music; Drinks, Booze, Alcohol, Beer; Food, Snacks, Crisps, Nibbles; People, Guests, Friends; Cake; Balloons, Decorations; Ice; Speaker, Speakers; DJ; Games; Good vibes, Atmosphere, Fun; Dancing, Dance floor
-Name something people do on a Sunday.
-= Sleep in, Lie in, Sleep; Roast, Sunday roast, Roast dinner; Church, Go to church; Relax, Chill, Rest, Nothing; Walk, Go for a walk; Brunch, Breakfast; Visit family, Family, See family; Watch TV, TV, Netflix; Football, Watch football; Clean, Cleaning, Laundry; Read, Read the paper, Newspaper; Garden, Gardening
-Name a noise you hate.
-= Nails on a chalkboard, Chalkboard, Fingernails on a chalkboard; Alarm, Alarm clock; Chewing, Loud chewing, Eating noises; Snoring; Dentist drill, Drill, Drilling; Crying, Baby crying, Screaming; Mosquito, Buzzing; Siren; Squeaking, Squeak; Polystyrene, Styrofoam; Dripping tap, Dripping; Leaf blower; Sniffing
-Name something you see at a swimming pool.
-= Water; Lifeguard; Slide, Water slide, Flume; Swimmers, People; Diving board; Kids, Children; Towels, Towel; Goggles; Swimsuit, Swimsuits, Swimming costume, Trunks; Armbands, Floaties, Float; Lanes, Lane ropes; Chlorine; Changing rooms; Plasters, Band-aids
-Name something you fold.
-= Clothes, T-shirt, Shirt; Laundry, Washing; Paper; Towel, Towels; Napkin, Serviette; Letter; Map; Arms; Hands; Origami, Paper plane; Blanket; Sheets, Bed sheets; Chair, Deck chair; Cards, Poker
+Name something people do when they can't sleep.
+= Count sheep; Phone, Scroll, Check phone, Look at phone, Scroll on phone; Read, Read a book; Watch TV, TV, Netflix; Warm milk, Drink milk, Milk, Tea, Drink; Toss and turn, Roll around, Turn over; Get up, Walk around; Toilet, Pee, Bathroom; Meditate, Breathe, Breathing exercises; Snack, Eat; Think, Overthink, Worry; Listen to music, Music, Podcast; Sleeping pill, Pills
+Name something you check before leaving the house.
+= Keys; Phone; Wallet, Purse; Door, Door is locked, Lock the door; Lights; Oven, Cooker, Stove, Hob; Hair, Mirror, How I look, Appearance; Weather; Windows; Bag; Taps, Water; Iron, Straighteners; Kids; Pets, Dog; Teeth
+Name a place people fall asleep that isn't a bed.
+= Sofa, Couch; Car; Train; Desk, At work, Office; Cinema, Movies, Movie theater; Plane, Flight, Airplane; Bath, Bathtub; Class, School, Lecture, Classroom; Chair, Armchair, Recliner; Bus; Floor; Church; Beach; Meeting, Meetings; Toilet
+Name something that's always too small.
+= Hotel towels, Towels, Towel; Clothes, Jeans, Shoes; Flat, Apartment, House, Kitchen; Salary, Pay, Wages, Paycheck, Budget; Plane seats, Airplane seat, Seats; Portions, Food portions, Restaurant portions; Pockets, Women's pockets; Bed; Car, Boot, Trunk; Phone screen, Screen; Bathroom; Suitcase; Font, Text, Print
+Name a reason people open the fridge when they're not hungry.
+= Bored, Boredom; Habit; To look, Looking, Just looking, Browsing; Drink, Thirsty, Get a drink; Cool down, Cold air, Too hot; Procrastinating, Procrastination; Hoping for new food, Something new, Hope; Snack; Check what's there; Stress, Anxiety; Light
 
-Name something you buy at a Christmas market.
-= Mulled wine, Glühwein, Gluhwein; Gingerbread; Ornaments, Baubles, Decorations; Sausage, Bratwurst, Hot dog; Candles; Roasted nuts, Nuts, Almonds, Chestnuts; Crepes, Crepe; Gifts, Presents; Hot chocolate; Hat, Scarf; Jewellery, Jewelry; Fudge; Cheese; Toys
-Name something small but expensive.
-= Diamond, Diamonds; Ring, Engagement ring, Wedding ring; Watch, Rolex; Jewellery, Jewelry; Gold; Phone, iPhone; Perfume; Caviar; Truffle, Truffles; Saffron; Airpods, Earbuds; Memory card, SD card; Stamp; Ink, Printer ink
-Name something people say when the phone rings.
-= Hello, Hi; Who is it, Who's that, Who is that; Answer it, Get that, Can you get that; Not again, Ugh; Yes; Hold on, One sec, Hang on; Speaking; Ignore it, Don't answer; Their name, Name; Good morning
-Name something green.
-= Grass; Tree, Trees, Leaves, Leaf; Frog; Broccoli; Lime; Cucumber; Apple, Green apple; Money, Dollar; Lettuce, Salad; Shrek; Hulk, The Hulk; Traffic light, Go; Peas; Clover, Shamrock; Envy, Jealousy
-Name something couples argue about.
-= Money; Chores, Housework, Cleaning, Dishes; Kids, Children, Parenting; In-laws, Mother in law; Remote, TV, What to watch; Food, What to eat, Dinner; Jealousy; Toilet seat, Loo seat; Phone, Phones; Sex; Holidays, Vacation; Nothing, Everything; Time, Being late; Toothpaste
+Name a celebrity everyone knows by first name only.
+= Beyoncé, Beyonce; Madonna; Adele; Rihanna; Oprah; Elvis; Cher; Shakira; Drake; Taylor, Taylor Swift; Prince; Bono; Ronaldo, Cristiano; Messi, Lionel; Zendaya; Kanye; Britney; Dua, Dua Lipa; Harry, Harry Styles
+Name something people do on a long flight.
+= Sleep, Nap; Watch films, Movies, Watch movies, Films; Read, Read a book; Eat, Food; Drink, Wine; Walk around, Walk, Stretch; Listen to music, Music, Podcasts; Work, Laptop; Talk, Chat; Play games, Games; Toilet, Bathroom; Complain, Get annoyed; Stare out the window, Window; Count the hours
+Name an animal that would be terrifying if it were giant.
+= Spider; Ant, Ants; Snake; Mosquito; Bee, Wasp; Hamster; Cat; Chicken; Rabbit, Bunny; Goose; Squirrel; Mouse, Rat; Cockroach; Crab; Dog, Chihuahua; Shark; Butterfly; Fly; Worm; Duck
+Name something you can't do with your eyes closed.
+= Drive, Driving; Read, Reading; See; Walk; Cook; Text, Typing, Write, Writing; Paint, Draw; Sneeze; Thread a needle, Sew; Watch TV, Watch; Shave, Makeup, Put on makeup; Play sports, Catch a ball; Find my keys; Ride a bike, Cycle
+Name something people put on toast.
+= Butter; Jam; Avocado; Beans, Baked beans; Peanut butter; Honey; Cheese; Egg, Eggs, Poached egg; Nutella, Chocolate spread; Marmite, Vegemite; Marmalade; Cinnamon sugar, Sugar; Mushrooms; Tomato, Tomatoes
 
-Name something you do in bed.
-= Sleep; Read; Sex; Cuddle; Watch TV, Netflix, Watch Netflix; Scroll, Phone, Check phone; Dream; Snore; Eat, Breakfast in bed; Think; Rest, Relax; Talk; Toss and turn
-Name something that breaks easily.
-= Glass, Glasses; Phone, Phone screen, Screen; Egg, Eggs; Heart; Plate, Plates, Dishes; Bones, Bone; Promise, Promises; Toys; Vase; Mirror; Nails, Fingernail; Chargers, Charger, Cable; Umbrella; Window; Pencil, Pencil lead
-Name something you associate with London.
-= Big Ben; Red bus, Bus, Double decker, Buses; Rain; Tower Bridge, London Bridge; The Queen, The King, Royals, Royal family, Queen, King; Buckingham Palace, Palace; Tea; Underground, Tube, The Tube; Fog; London Eye; Black cab, Taxi; Phone box, Telephone box; Thames; Fish and chips; Expensive
-Name something nobody does willingly.
-= Taxes, Pay taxes, Tax return; Clean the toilet, Cleaning, Clean; Dentist, Go to the dentist; Get up early, Wake up early, Early mornings; Ironing; Exercise, Run, Running; Work; Dishes, Washing up; Laundry; Die, Dying; Queue, Queueing; Diet
-Name something in every kitchen.
-= Fridge, Refrigerator; Oven, Cooker, Stove; Sink; Kettle; Microwave; Toaster; Knife, Knives; Table; Pots, Pans, Pot, Pan; Dishwasher; Salt; Kitchen roll, Paper towels; Bin, Trash can; Spoon, Cutlery
+Name a reason to call in sick when you're not.
+= Tired, Exhausted, Need sleep; Hangover, Hungover; Mental health, Mental health day, Stress; Holiday, Vacation, Day off, Long weekend; Job interview, Interview; Sport, Football, Match, Game; Kids, Child; Bored, Can't be bothered, Lazy; Concert, Festival; Weather, Sunny day, Nice weather; Date; Hate my boss, Boss; Family
+Name something you'd do with a time machine.
+= Dinosaurs, See dinosaurs; Go to the future, Future, See the future; Fix mistakes, Change the past, Undo mistakes, Change mistakes; Meet ancestors, Meet family, See grandparents, Grandparents; Lottery, Win the lottery, Lottery numbers; Stop a war, Stop wars, Prevent war; Meet my younger self, Younger self, Talk to my younger self; Buy bitcoin, Bitcoin, Invest, Stocks; Ancient Egypt, Pyramids, Egypt; Meet Jesus, Jesus; Save someone, Save a loved one; Go back in time, Past
+Name something people do at a red light.
+= Wait; Check phone, Phone, Text; Pick nose, Pick their nose; Sing; Makeup, Do makeup, Put on makeup; Look around, Look at other drivers; Eat; Honk, Beep; Drum on the wheel, Tap the wheel; Change the music, Change song, Radio; Rev the engine, Rev; Sigh; Fix hair, Check the mirror, Mirror
+Name something you see at the beach besides sand and water.
+= Shells, Seashells; Seagulls, Gulls, Birds; Umbrellas, Parasol, Beach umbrella; Towels, Beach towels; People; Crabs, Crab; Ice cream, Ice cream van; Rocks, Pebbles; Sunbeds, Deck chairs, Loungers; Boats, Boat; Sun; Seaweed; Lifeguard; Sandcastles, Sandcastle; Dogs, Dog; Surfers, Surfboard; Litter, Rubbish
+Name something you should never say at a job interview.
+= I hate my boss, I hated my old boss, My boss was terrible; I'm lazy, Lazy; I just need the money, Money, How much do I get, What's the pay; How many holidays, Holidays, Days off; I'm hungover; Swear words, Swearing; I'm only here for a year, I'll leave soon; I don't know; I lied, Lie; I'm always late, I'm late; I have no weaknesses, Weakness; What does this company do; I'm a perfectionist
 
-Name a New Year's resolution.
-= Lose weight, Diet, Weight loss; Exercise, Gym, Get fit, Work out, Go to the gym; Quit smoking, Stop smoking; Eat healthy, Eat healthier, Healthy eating; Drink less, Dry January, Stop drinking, Less alcohol; Save money, Save; Read more; Less phone, Less screen time; Travel more, Travel; Sleep more, Sleep; Be happier, Be kind, Be nicer; Nothing, None
-Name something people do twice in their life.
-= Get married, Marry, Marriage, Wedding; Divorce; Move house, Move, Moving; Buy a house, House; Have kids, Have a baby, Kids; Buy a car; Learn to walk, Walk; Wear nappies, Nappies, Diapers; Lose teeth, Teeth; Retire; Change career, Change jobs
-Name something people take from a hotel room.
-= Towel, Towels; Robe, Bathrobe, Dressing gown; Shampoo; Soap; Toiletries, Mini bottles; Pen, Pens; Slippers; Tea bags, Tea, Coffee; Hangers, Coat hangers; Chocolate, Mints; Notepad, Paper; Key card, Key; Sewing kit; Pillow; Nothing
-Name an animal you don't want in your house.
-= Spider, Spiders; Mouse, Mice; Rat, Rats; Snake, Snakes; Cockroach, Cockroaches, Roach, Roaches; Wasp, Wasps, Bee, Bees; Ants, Ant; Bat, Bats; Fly, Flies; Mosquito; Squirrel; Raccoon; Fox; Bedbugs, Bed bugs; Moth, Moths
-Name something people do after a few drinks.
-= Dance, Dancing; Sing, Karaoke; Text their ex, Text ex, Call ex, Drunk text; Pee, Toilet, Bathroom; Eat, Kebab, Takeaway, Pizza, Late night food; Fall over, Fall; Laugh; Fight; Sleep, Fall asleep, Pass out; Get a taxi, Taxi, Uber, Go home; Drink more, Another drink, Order another; Throw up, Puke, Vomit; Cry; Talk, Talk nonsense
+Name something that has buttons.
+= Phone; Shirt, Shirts, Blouse; Remote, Remote control, TV remote; Keyboard; Coat, Jacket, Cardigan; Lift, Elevator; Controller, Game controller, Joystick; Microwave; Calculator; Jeans, Trousers; Doorbell; Washing machine; Car; Computer, Laptop; Camera; Belly button
+Name something you'd find in a hotel minibar.
+= Water; Beer; Chocolate, Chocolate bar; Wine, Mini wine; Crisps, Chips; Nuts, Peanuts; Coke, Cola, Soft drinks, Soda; Vodka, Mini vodka, Spirits, Gin, Whisky, Whiskey, Mini bottles; Snacks; Champagne, Prosecco; Juice; Sweets, Candy, Gummy bears; Pringles; Overpriced stuff, Expensive things
+Name something everybody hates doing on a Monday.
+= Getting up, Waking up, Get up early, Alarm; Going to work, Work; Meetings; Commute, Commuting, Traffic; Emails, Checking emails, Email; School, Going to school; Gym, Exercise; Laundry, Washing; Cleaning; Talking to people, Small talk; Everything, Anything; Mondays
+Name something you'd do on your last day on Earth.
+= Spend time with family, Family, See family; Eat, Eat my favourite food, Feast, Big meal; Party; Travel; Skydive, Skydiving, Bungee jump; Pray, Church; Say goodbye, Goodbyes; Tell people I love them, Love; Drink, Get drunk; Sleep; Go to the beach, Beach; Watch the sunset, Sunset; Spend all my money, Spend money; Hug, Hug everyone
+Name something that's always in the back of a cupboard.
+= Spices, Old spices, Herbs; Tins, Tinned food, Cans, Canned food, Beans; Flour; Out of date food, Expired food, Old food; Tupperware, Containers, Lids; Pasta; Rice; Cereal; Crisps, Snacks; Jam, Jar, Jars; Sauce, Sauces; Gravy; Biscuits, Cookies; Bottle, Wine; Dust; Mice, Mouse

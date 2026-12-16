@@ -42,13 +42,14 @@ test('Zähler und Punkte laufen mit, die eigene Stimme zählt', async () => {
   assert.equal((await state(b)).results[0].points, 100);
 });
 test('Tippfehler landen bei der bekannten Antwort', async () => {
-  assert.equal((await play(uuid(), 'Hammmer')).answer, 'Nail');
-  assert.equal((await play(uuid(), 'Punching bgs')).answer, 'Punching bag');
-  assert.equal((await play(uuid(), 'drumz')).answer, 'Drum');
-  assert.equal((await play(uuid(), 'Ball')).answer, 'Ball');
+  assert.equal((await play(uuid(), 'Politcs')).answer, 'Politics');
+  assert.equal((await play(uuid(), 'footbal')).answer, 'Football');
+  assert.equal((await play(uuid(), 'the stockmarket')).answer, 'Stocks');
+  assert.equal((await play(uuid(), 'wines')).answer, 'Wine');
+  assert.equal((await play(uuid(), 'Arts')).answer, 'Art');
 });
 test('Gesperrtes zählt nicht', async () => {
-  assert.equal((await play(uuid(), 'my wife')).outcome, 'blocked');
+  assert.equal((await play(uuid(), 'k y s')).outcome, 'blocked');
   assert.equal((await next(uuid())).asked, 0);
 });
 test('Doppelt senden: erste Antwort gilt', async () => {
@@ -73,7 +74,7 @@ test('Unbekannte Antworten erst ab drei Stimmen sichtbar', async () => {
   assert.equal(await seen(), false); await play(uuid(), 'Cartwheel'); assert.equal(await seen(), true);
 });
 test('Eigene Antwort außerhalb der Tafel erscheint mit Platz', async () => {
-  for (const w of ['Nail', 'Ball', 'Snooze', 'Drum', 'Punching bag', 'Gym', 'Jackpot']) { await play(uuid(), w); await play(uuid(), w); }
+  for (const w of ['Wine', 'Politics', 'Cars', 'Football', 'Art', 'Music', 'Stocks']) { await play(uuid(), w); await play(uuid(), w); }
   const b = (await play(uuid(), 'Cartwheel')).board;
   assert.equal(b.length, 7); assert.equal(b[6].mine, true); assert.equal(b[6].rank, 8);
 });

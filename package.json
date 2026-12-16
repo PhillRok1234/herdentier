@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node tools/dev.mjs",
     "seed": "node tools/seed.mjs > supabase/seed.sql",
+    "images": "node tools/images.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "devDependencies": { "@electric-sql/pglite": "0.6.3" }
