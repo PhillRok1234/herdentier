@@ -44,6 +44,8 @@ test('Zähler und Punkte laufen mit, die eigene Stimme zählt', async () => {
 test('Tippfehler landen bei der bekannten Antwort', async () => {
   assert.equal((await play(uuid(), 'Hammmer')).answer, 'Nail');
   assert.equal((await play(uuid(), 'Punching bgs')).answer, 'Punching bag');
+  assert.equal((await play(uuid(), 'drumz')).answer, 'Drum');
+  assert.equal((await play(uuid(), 'Ball')).answer, 'Ball');
 });
 test('Gesperrtes zählt nicht', async () => {
   assert.equal((await play(uuid(), 'my wife')).outcome, 'blocked');

@@ -68,7 +68,7 @@ declare mx int := case when length(k) >= 9 then 2 else 1 end; hits text[];
 begin
   if length(k) < 5 then return null; end if;
   with c as (select a.canon, extensions.levenshtein(k, a.key) d from herd.aliases a
-      where a.pos = p and length(a.key) >= 5 and left(a.key, 1) = left(k, 1) and abs(length(a.key) - length(k)) <= mx),
+      where a.pos = p and length(a.key) >= 4 and left(a.key, 1) = left(k, 1) and abs(length(a.key) - length(k)) <= mx),
     m as (select min(d) md from c)
   select array_agg(distinct c.canon) into hits from c, m where c.d = m.md and c.d <= mx;
   return case when array_length(hits, 1) = 1 then hits[1] end;
