@@ -508,6 +508,23 @@ begin
     'board', board(d, i, case when v is not null then res.canon end));
 end $$;
 
+-- Geheimer Neustart: heutige Antworten des Spielers aus der Zählung nehmen und löschen
+create or replace function herd.reset_player(p uuid) returns jsonb language plpgsql set search_path = herd as $$
+declare d int := today(); r plays; n int := 0;
+begin
+  for r in select * from plays where player = p and day = d for update loop
+    if r.status = 1 then
+      update tally set n = tally.n - 1 where day = d and idx = r.idx and key = r.key;
+      delete from tally where day = d and idx = r.idx and key = r.key and tally.n <= 0;
+      update asked set n = asked.n - 1 where day = d and idx = r.idx;
+    end if;
+    n := n + 1;
+  end loop;
+  delete from plays where player = p and day = d;
+  delete from stats where day = d;
+  return jsonb_build_object('removed', n);
+end $$;
+
 -- Öffentliche Schnittstelle
 create or replace function public.herd_state(player uuid default null) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.state(player) $$;
@@ -519,6 +536,8 @@ create or replace function public.herd_practice_next(player uuid) returns jsonb 
 $$ select herd.practice_next(player) $$;
 create or replace function public.herd_practice_answer(player uuid, day int, idx int, answer text) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.practice_answer(player, day, idx, answer) $$;
+create or replace function public.herd_reset(player uuid) returns jsonb language sql security definer set search_path = '' as
+$$ select herd.reset_player(player) $$;
 create or replace function public.herd_survey_next(player uuid) returns jsonb language sql security definer set search_path = '' as
 $$ select herd.survey_next(player) $$;
 create or replace function public.herd_survey_answer(player uuid, pos int, answer text) returns jsonb language sql security definer set search_path = '' as
@@ -527,7 +546,7 @@ $$ select herd.survey_answer(player, pos, answer) $$;
 revoke all on all functions in schema herd from public;
 revoke all on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text),
   public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text),
-  public.herd_practice_next(uuid), public.herd_practice_answer(uuid, int, int, text) from public;
+  public.herd_practice_next(uuid), public.herd_practice_answer(uuid, int, int, text), public.herd_reset(uuid) from public;
 grant execute on function public.herd_state(uuid), public.herd_next(uuid), public.herd_answer(uuid, int, int, text),
   public.herd_survey_next(uuid), public.herd_survey_answer(uuid, int, text),
-  public.herd_practice_next(uuid), public.herd_practice_answer(uuid, int, int, text) to anon, authenticated;
+  public.herd_practice_next(uuid), public.herd_practice_answer(uuid, int, int, text), public.herd_reset(uuid) to anon, authenticated;

@@ -35,7 +35,7 @@ html,body{height:100%}
 body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--sky) 0 var(--horizon,35vh),var(--grass) var(--horizon,35vh));color:var(--ink);font:400 24px/1.2 var(--sys);-webkit-text-size-adjust:100%;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
 .silk{font-family:Silk,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
 header{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto;padding:12px 14px 0;pointer-events:none}
-header .logo{font:700 16px/1 Silk,monospace;color:var(--ink);opacity:0;transition:opacity .3s}
+header .logo{font:700 16px/1 Silk,monospace;color:var(--ink);opacity:0;transition:opacity .3s;pointer-events:auto;cursor:default;-webkit-user-select:none;user-select:none}
 body.playing header .logo{opacity:1}
 #steps{display:flex;gap:5px;transition:opacity .3s}
 body:not(.playing) #steps{opacity:0}
@@ -43,6 +43,7 @@ body:not(.playing) #steps{opacity:0}
 #steps i.on{background:var(--ink)} #steps i.now{background:var(--tag)}
 #scene{position:relative;flex:1 1 160px;min-height:150px;width:100%;max-width:1200px;margin:0 auto}
 #cv{position:absolute;left:50%;top:0;transform:translateX(-50%);image-rendering:pixelated}
+#title h1{pointer-events:auto;-webkit-user-select:none;user-select:none}
 #title{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;transition:opacity .4s,transform .4s}
 #title h1{font:700 min(64px,11vw,calc(var(--skypx,120px) * .42))/1 Silk,monospace;color:var(--wool);letter-spacing:.02em;text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 4px 0 var(--ink),4px 0 0 var(--ink)}
 #title p{margin-top:6px;font:400 19px/1 var(--sys);letter-spacing:.14em;color:var(--ink);text-transform:uppercase}
@@ -507,6 +508,17 @@ function surveyRun(qs) {
   };
   step();
 }
+// Geheimer Neustart: 5x schnell auf "SHEEPLE" tippen
+let taps = [];
+function secretTap() {
+  const now = Date.now(); taps = [...taps.filter(t => now - t < 2500), now];
+  if (taps.length < 5) return;
+  taps = [];
+  if (!confirm("start over? today's answers are removed and you play today again.")) return;
+  api('reset').then(load, fail);
+}
+document.querySelector('header .logo').addEventListener('click', secretTap);
+document.querySelector('#title h1').addEventListener('click', secretTap);
 async function load() { if (SURVEY) return surveyHome(); try { S = await api('state'); S.done ? finish() : start(); } catch (e) { fail(e); } }
 load();
 </script>

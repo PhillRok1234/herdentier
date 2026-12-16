@@ -7,7 +7,7 @@ import { openDb } from './db.mjs';
 const { PORT = 4321, FAKE = 0, START } = process.env;
 const db = await openDb({ start: START ?? new Date().toISOString().slice(0, 10) });
 let queue = Promise.resolve();
-const ARGS = { herd_state: ['player'], herd_next: ['player'], herd_answer: ['player', 'day', 'idx', 'answer'], herd_survey_next: ['player'], herd_survey_answer: ['player', 'pos', 'answer'], herd_practice_next: ['player'], herd_practice_answer: ['player', 'day', 'idx', 'answer'] };
+const ARGS = { herd_state: ['player'], herd_next: ['player'], herd_answer: ['player', 'day', 'idx', 'answer'], herd_survey_next: ['player'], herd_survey_answer: ['player', 'pos', 'answer'], herd_practice_next: ['player'], herd_practice_answer: ['player', 'day', 'idx', 'answer'], herd_reset: ['player'] };
 
 // FAKE_DAYS_AGO=1: erfundene Spieler gestern spielen lassen (für den Übungsmodus); START dann auf gestern setzen
 if (+process.env.FAKE_DAYS_AGO) await db.query(`select set_config('herd.now', $1, false)`, [new Date(Date.now() - process.env.FAKE_DAYS_AGO * 864e5).toISOString()]);

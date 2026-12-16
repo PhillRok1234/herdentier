@@ -114,7 +114,7 @@ test('Neue Spieler pro Anschluss begrenzt, auch ohne festgesetzte Uhr', async ()
 test('Schnittstelle: nur drei Funktionen für Besucher', async () => {
   const fns = (await db.query(`select p.oid::regprocedure::text f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'herd') and has_function_privilege('anon', p.oid, 'execute')`)).rows.map(r => r.f).sort();
-  assert.deepEqual(fns, ['herd_answer(uuid,integer,integer,text)', 'herd_next(uuid)', 'herd_practice_answer(uuid,integer,integer,text)', 'herd_practice_next(uuid)', 'herd_state(uuid)', 'herd_survey_answer(uuid,integer,text)', 'herd_survey_next(uuid)']);
+  assert.deepEqual(fns, ['herd_answer(uuid,integer,integer,text)', 'herd_next(uuid)', 'herd_practice_answer(uuid,integer,integer,text)', 'herd_practice_next(uuid)', 'herd_reset(uuid)', 'herd_state(uuid)', 'herd_survey_answer(uuid,integer,text)', 'herd_survey_next(uuid)']);
   assert.equal(await one(`select has_schema_privilege('anon', 'herd', 'usage')`), false);
 });
 
@@ -217,4 +217,15 @@ test('Übungsmodus: vergangene Fragen gegen den Endstand, erste Antwort füttert
   assert.equal(await one('select n from herd.survey where pos = 0 and key = $1', [await key('Politics')]), 1);              // zweiter Versuch zählt nicht
   assert.equal((await pa(uuid(), 1, 0, 'Underwater basket weaving')).points, 0);
   await assert.rejects(pa(a, 2, 0, 'x'), /not-shown/);                   // heutige Frage ist keine Übung
+});
+
+test('Geheimer Neustart: heutige Antworten raus aus der Zählung, dann neu spielen', async () => {
+  const a = uuid();
+  await play(uuid(), 'Wine'); await play(a, 'Wine'); await play(a, 'Sneeze');
+  assert.deepEqual(await one('select public.herd_reset($1)', [a]), { removed: 2 });
+  assert.equal(await one('select n from herd.tally where day = 1 and idx = 0 and key = $1', [await key('Wine')]), 1);
+  assert.equal(await one('select count(*)::int from herd.tally where day = 1 and idx = 1'), 0);
+  assert.equal(await one('select n from herd.asked where day = 1 and idx = 0'), 1);
+  const s = await state(a); assert.equal(s.started, false); assert.equal(s.results.length, 0);
+  assert.equal((await next(a)).idx, 0);
 });
