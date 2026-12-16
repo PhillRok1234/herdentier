@@ -384,7 +384,7 @@ let lastSum;
 function finish() {
   document.body.classList.add('playing'); steps(); const avg = S.sum / S.perDay; Stage.herd(Math.max(0, S.players - 1), true);
   const share = el('button', { onclick: async () => {
-    const text = `Sheeple #${S.day} 🐑 ${S.sum}/${S.maxPoints}\n${S.results.map(r => r.points >= 75 ? '🟩' : r.points >= 30 ? '🟨' : '⬛').join('')}\n${location.origin + location.pathname}`;
+    const text = `Sheeple #${S.day} 🐑 ${S.sum}/${S.maxPoints}\n${S.results.map(r => r.points >= 75 ? '🟩' : r.points >= 30 ? '🟨' : '⬛').join('')}\n${LOCAL ? location.href : 'https://tinyurl.com/playsheeple'}`;
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); share.textContent = 'copied'; setTimeout(() => share.textContent = 'share result', 2000); } }
     catch (e) { if (e.name !== 'AbortError') share.textContent = "couldn't share"; }
   } }, 'share result');
