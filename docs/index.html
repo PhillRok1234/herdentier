@@ -136,7 +136,7 @@ const nf = n => Number(n).toLocaleString('en-GB');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let player = localStorage.getItem('sheeple-player');
 if (!player) localStorage.setItem('sheeple-player', player = crypto.randomUUID());
-let S, timer, poll;
+let S, timer, poll, resting = false;
 
 /* ---------- the meadow ---------- */
 const Stage = window.Stage = (() => {
@@ -321,6 +321,7 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 async function api(fn, args = {}) {
+  if (fn !== 'state') resting = false;
   const r = await fetch(`${API}/rest/v1/rpc/herd_${fn}`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ player, ...args }) });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.message || 'server'), { status: r.status });
@@ -360,6 +361,7 @@ function verdict(r) {
 const kicker = (...k) => el('p', { class: 'kicker' }, ...k);
 
 function start() {
+  resting = true;
   document.body.classList.remove('playing'); steps(); Stage.herd(S.today, false);
   show(el('ul', { class: 'rules' },
       el('li', {}, 'type the first thing that comes to mind.'),
@@ -455,6 +457,7 @@ async function refresh(ev) {
   finish(note);
 }
 function finish(note) {
+  resting = true;
   document.body.classList.add('playing'); steps(); const avg = S.sum / S.perDay; Stage.herd(Math.max(0, S.players - 1), true);
   const share = el('button', { onclick: async () => {
     const text = `Sheeple #${S.day} 🐑 ${S.sum}/${S.maxPoints}\n${S.results.map(r => r.points >= 75 ? '🟩' : r.points >= 30 ? '🟨' : '⬛').join('')}\n${LOCAL ? location.href : 'https://tinyurl.com/playsheeple'}`;
@@ -523,6 +526,14 @@ document.querySelector('header .logo').addEventListener('click', secretTap);
 document.querySelector('#title h1').addEventListener('click', secretTap);
 async function load() { if (SURVEY) return surveyHome(); try { S = await api('state'); S.done ? finish() : start(); } catch (e) { fail(e); } }
 load();
+// new day: a tab left open on the start or end screen picks up the next day by itself
+async function checkDay() {
+  if (SURVEY || !resting || !S || document.hidden) return;
+  try { const s = await api('state'); if (s.day !== S.day) { S = s; S.done ? finish() : start(); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', checkDay);
+window.addEventListener('focus', checkDay);
+setInterval(checkDay, 60000);
 </script>
 </body>
 </html>
