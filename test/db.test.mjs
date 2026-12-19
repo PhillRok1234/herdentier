@@ -19,7 +19,7 @@ const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
-  assert.equal(await one('select count(*)::int from herd.questions'), 117);
+  assert.equal(await one('select count(*)::int from herd.questions'), 207);
   assert.ok(await one('select min(c)::int >= 8 from (select count(*) c from herd.labels group by pos) x'));
 });
 test('Schreibweisen fallen zusammen', async () => {
@@ -287,4 +287,15 @@ test('Tag 4 nachträglich auf sieben Fragen: Spielstände bleiben, Feiertagsfrag
     assert.match(await one('select text from herd.questions where pos = herd.pos_calc(9, 4)'), /Christmas/);   // 24.12. = live Tag 9
     assert.match(await one('select text from herd.questions where pos = herd.pos_calc(16, 1)'), /New Year's Eve/); // 31.12. = live Tag 16
   } finally { await db.exec('update herd.config set per_day = 5, per_day_before = 5, per_day_from = null; truncate herd.day_size'); }
+});
+
+test('Vorgezogene Zusatzfragen kommen nicht noch einmal', async () => {
+  await db.exec('update herd.config set per_day = 7, per_day_before = 5, per_day_from = 5');
+  const pc = (d, i) => one('select herd.pos_calc($1, $2)', [d, i]);
+  assert.equal(await pc(5, 0), 20);
+  assert.equal(await pc(9, 4), 52);   // Weihnachten 24.12.
+  assert.equal(await pc(16, 1), 98);  // Silvester 31.12.
+  assert.equal(await pc(17, 6), 110);
+  assert.deepEqual(await Promise.all([0, 1, 2, 3, 4, 5, 6].map(i => pc(18, i))), [111, 112, 113, 114, 117, 118, 119]);
+  await db.exec('update herd.config set per_day = 5, per_day_before = 5, per_day_from = null');
 });
