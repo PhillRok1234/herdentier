@@ -119,7 +119,9 @@ details.past{border:0} details.past>summary{font:400 22px/1.1 var(--sys);padding
 .note{font-size:16px;color:var(--soft)}
 button.mini{min-height:38px;padding:6px 12px;font-size:21px;background:var(--tag);color:var(--ink);box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 #d9a514,3px 3px 0 3px var(--ink)}
 button.mini:active{box-shadow:0 0 0 3px var(--ink),inset 0 -2px 0 #d9a514,1px 1px 0 3px var(--ink)}
-.stats .mini{margin-left:auto}
+.stats .mini{margin-left:auto;margin-right:6px}                 /* rechte Kante bündig mit den großen Buttons (.actions hat rechts 6px für den Schatten) */
+button.mini{display:inline-flex;align-items:center;gap:8px}
+button.mini canvas{width:28px;height:20px;image-rendering:pixelated;flex:none}
 .note a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -532,9 +534,16 @@ async function refresh(ev) {
 }
 // Sheeple weiterempfehlen: natives Teilen, wo es das gibt, sonst Link kopieren mit kurzer Rückmeldung
 const HOME = 'https://playsheeple.net';
+// das Schaf aus dem Spiel (7×5 Pixel) als kleines Bild
+function pixelSheep() {
+  const c = document.createElement('canvas'); c.width = 7; c.height = 5; c.setAttribute('aria-hidden', 'true'); const g = c.getContext('2d');
+  const pal = { w: '#fffdf5', s: '#d8cdb8', h: '#24152b', e: '#24152b', l: '#24152b' };
+  ['.wwww..', 'wwwwwhh', 'swwwwhe', '.ssss..', '.l..l..'].forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
 function shareButton() {
-  const label = '🐑 share sheeple', b = el('button', { class: 'mini', 'aria-live': 'polite' }, label);
-  const flash = t => { b.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => b.textContent = label, 2200); };
+  const label = 'share sheeple', text = el('span', {}, label), b = el('button', { class: 'mini', 'aria-live': 'polite' }, pixelSheep(), text);
+  const flash = t => { text.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => text.textContent = label, 2200); };
   b.onclick = async () => {
     const data = { title: 'Sheeple', text: 'Sheeple: guess what everyone else answers. New questions every day 🐑', url: HOME };
     if (navigator.share) { try { return await navigator.share(data); } catch (e) { if (e.name === 'AbortError') return; } }
