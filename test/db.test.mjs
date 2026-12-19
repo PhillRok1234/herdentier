@@ -18,7 +18,7 @@ const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
-  assert.equal(await one('select count(*)::int from herd.questions'), 70);
+  assert.equal(await one('select count(*)::int from herd.questions'), 115);
   assert.ok(await one('select min(c)::int >= 8 from (select count(*) c from herd.labels group by pos) x'));
 });
 test('Schreibweisen fallen zusammen', async () => {
