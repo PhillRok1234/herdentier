@@ -41,7 +41,7 @@ body.playing header .logo{opacity:1}
 body:not(.playing) #steps{opacity:0}
 #steps i{width:12px;height:12px;background:var(--wool);box-shadow:0 0 0 3px var(--ink) inset}
 #steps i.on{background:var(--ink)} #steps i.now{background:var(--tag)}
-#scene{position:relative;overflow:hidden;flex:1 1 160px;min-height:150px;width:100%;max-width:1200px;margin:0 auto}
+#scene{position:relative;overflow:hidden;flex:1 1 160px;min-height:150px;width:100%;margin:0 auto}
 #cv{position:absolute;left:50%;top:0;transform:translateX(-50%);image-rendering:pixelated}
 #title h1{pointer-events:auto;-webkit-user-select:none;user-select:none}
 #title{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;transition:opacity .4s,transform .4s}
@@ -140,7 +140,7 @@ let S, timer, poll, resting = false;
 
 /* ---------- the meadow ---------- */
 const Stage = window.Stage = (() => {
-  const PX = 3, cv = $('#cv'), ctx = cv.getContext('2d'), pensEl = $('#pens'), legend = $('#legend');
+  let PX = 3; const cv = $('#cv'), ctx = cv.getContext('2d'), pensEl = $('#pens'), legend = $('#legend');
   let W = 0, H = 0, SKY = 0, PEN_H = 0, bg, sheep = [], pens = [], open = false, me = null, dust = [], clouds = [], last = 0, unit = 1;
   const R = (a, b) => a + Math.random() * (b - a);
   // sheep sprites, facing right. w wool, s shade, h head, e eye, l legs
@@ -177,8 +177,11 @@ const Stage = window.Stage = (() => {
     for (let i = 0; i < W * (H - SKY) / 200; i++) { const x = r() * W | 0, y = SKY + 3 + r() * (H - SKY - 3) | 0; g.fillStyle = ['#efe8d6', '#e9bf3f', '#e58ea0', '#b39ae0'][r() * 4 | 0]; g.fillRect(x, y, 1, 1); g.fillStyle = '#356b28'; g.fillRect(x, y + 1, 1, 1); }
   }
   function layout() {
-    const box = $('#scene'), nW = Math.floor(Math.min(box.clientWidth, 1200) / PX), nH = Math.max(50, Math.floor(box.clientHeight / PX));
-    if (nW === W && nH === H) return;
+    const box = $('#scene');
+    // Pixelgröße: Handy 3, großer Bildschirm bis 6, damit Schafe und Wiese nicht winzig werden
+    PX = Math.max(3, Math.min(6, Math.floor(Math.min(box.clientWidth / 300, box.clientHeight / 110))));
+    const nW = Math.floor(box.clientWidth / PX), nH = Math.max(50, Math.floor(box.clientHeight / PX));
+    if (nW === W && nH === H && cv.style.width === W * PX + 'px') return;
     const sx = W ? nW / W : 1, sy = H ? nH / H : 1;
     W = nW; H = nH; SKY = Math.round(H * .34); PEN_H = Math.round((H - SKY) * .46);
     cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
@@ -186,8 +189,15 @@ const Stage = window.Stage = (() => {
     paintBg();
     if (!clouds.length) { const r = seeded(3); for (let i = 0; i < 4; i++) clouds.push({ img: cloudSprite(r), x: r() * W, y: 4 + r() * (SKY * .45), v: .6 + r() * 1.2 }); }
     for (const c of clouds) c.y = Math.min(c.y, Math.max(2, SKY - 18));
-    for (const s of sheep) { s.x *= sx; s.y *= sy; s.way = s.way.map(([x, y]) => [x * sx, y * sy]); if (s.home) s.home = { x: s.home.x * sx, y: s.home.y * sy, w: s.home.w * sx, h: s.home.h * sy }; }
+    const old = pens.map(p => ({ ...p }));
     if (pens.length) placePens(pens.map(p => p.data), false);
+    // Schafe im Gatter bleiben in ihrem Gatter (Gatter wachsen nicht mit der Breite mit); die übrige Herde wird einfach gestreckt
+    for (const s of sheep) {
+      const a = old[s.pen], b = pens[s.pen];
+      const map = a && b ? ([x, y]) => [b.x + (x - a.x) * b.w / a.w, b.y + (y - a.y) * b.h / a.h] : ([x, y]) => [x * sx, y * sy];
+      [s.x, s.y] = map([s.x, s.y]); s.way = s.way.map(map);
+      if (s.home) { const [x, y] = map([s.home.x, s.home.y]), [x2, y2] = map([s.home.x + s.home.w, s.home.y + s.home.h]); s.home = { x, y, w: x2 - x, h: y2 - y }; }
+    }
   }
   const herdBox = () => ({ x: 4, y: SKY + PEN_H + 10, w: W - 8, h: H - SKY - PEN_H - 14 });
   const inBox = b => [R(b.x + 3, b.x + b.w - 3), R(b.y + 4, b.y + b.h)];
@@ -208,14 +218,15 @@ const Stage = window.Stage = (() => {
     return Math.ceil(people / unit);
   }
   function placePens(data, fresh = true) {
-    const k = data.length, pw = Math.floor((W - 2) / Math.max(k, 1));
-    pens = data.map((d, i) => ({ data: d, x: 1 + i * pw, y: SKY + 2, w: pw, h: PEN_H }));
-    Object.assign(pensEl.style, { left: `calc(50% - ${W * PX / 2}px + ${PX}px)`, width: pw * k * PX + 'px', top: '34px', height: Math.max(30, (SKY - 3) * PX - 34) + 'px', gridTemplateColumns: `repeat(${k}, 1fr)` });
+    const k = data.length, pw = Math.min(72, Math.floor((W - 2) / Math.max(k, 1))), x0 = Math.floor((W - pw * k) / 2);   // Gatter breit höchstens 72, mittig
+    pens = data.map((d, i) => ({ data: d, x: x0 + i * pw, y: SKY + 2, w: pw, h: PEN_H }));
+    Object.assign(pensEl.style, { left: `calc(50% - ${W * PX / 2}px + ${x0 * PX}px)`, width: pw * k * PX + 'px', top: '34px', height: Math.max(30, (SKY - 3) * PX - 34) + 'px', gridTemplateColumns: `repeat(${k}, 1fr)` });
     if (fresh) pensEl.replaceChildren(...data.map(d => { const e = document.createElement('div'); if (d.mine) e.className = 'mine'; e.append(d.label, Object.assign(document.createElement('b'), { textContent: d.percent + '%' })); return e; }));
   }
   function herd(people, withMe) {
     layout(); open = false; pens = []; pensEl.classList.remove('open'); pensEl.replaceChildren();
     count(scale(people));
+    for (const s of sheep) s.pen = null;
     for (const s of sheep) if (s !== me) { s.home = herdBox(); if (s.y <= H) { s.way = []; if (s.y < s.home.y) [s.x, s.y] = inBox(s.home); } }
     if (withMe && !me) { me = spawn('me', [W / 2, H + 6]); me.way = [[W / 2, SKY + PEN_H + (H - SKY - PEN_H) / 2 + 4]]; me.speed = 22; sheep.push(me); }
     if (!withMe && me) { sheep.splice(sheep.indexOf(me), 1); me = null; }
@@ -242,17 +253,18 @@ const Stage = window.Stage = (() => {
     if (me) {
       const p = pens.find(p => p.data.mine);
       me.kind = r.outcome === 'counted' && r.points < 8 ? 'black' : 'me';
-      if (p) send(me, p, true, still ? 0 : 1.2); else me.home = herdBox();
+      if (p) send(me, p, true, still ? 0 : 1.2); else { me.home = herdBox(); me.pen = null; }
     }
   }
   function send(s, p, mine, wait = 0) {
     if (!s) return;
     const gate = [p.x + p.w / 2, p.y + p.h + 3], inner = { x: p.x + 2, y: p.y + 5, w: p.w - 4, h: p.h - 8 };
-    s.home = inner; s.way = [gate, [gate[0], gate[1] - 6], inBox(inner)]; s.speed = R(22, 32); s.delay = mine ? wait : .5 + R(0, 1.4) + Math.abs(s.x - gate[0]) / W * .6;
+    s.home = inner; s.pen = pens.indexOf(p); s.way = [gate, [gate[0], gate[1] - 6], inBox(inner)]; s.speed = R(22, 32); s.delay = mine ? wait : .5 + R(0, 1.4) + Math.abs(s.x - gate[0]) / W * .6;
     if (still) { [s.x, s.y] = s.way.at(-1); s.way = []; }
   }
   function fence(g) {
-    for (const p of pens.length ? pens : [{ x: 1, y: SKY + 2, w: W - 2, h: PEN_H }]) {
+    const fw = Math.min(W - 2, 360);
+    for (const p of pens.length ? pens : [{ x: (W - fw) >> 1, y: SKY + 2, w: fw, h: PEN_H }]) {
       const gx = p.x + p.w / 2 - 4 | 0, bottom = p.y + p.h;
       g.fillStyle = '#c98a4b';
       g.fillRect(p.x, p.y, p.w, 1); g.fillRect(p.x, p.y + 3, p.w, 1);
