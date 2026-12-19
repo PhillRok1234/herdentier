@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, shrink-to-fit=no">
 <title>Sheeple · the daily flock</title>
-<meta name="description" content="Five questions a day. Say what everyone says: the most common answer scores the most.">
+<meta name="description" content="Seven questions a day. Say what everyone says: the most common answer scores the most.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://phillrok1234.github.io/sheeple/">
 <meta property="og:site_name" content="Sheeple">
 <meta property="og:title" content="Sheeple · the daily flock">
-<meta property="og:description" content="Five questions a day. Guess what everyone else said. Do you think like the flock?">
+<meta property="og:description" content="Seven questions a day. Guess what everyone else said. Do you think like the flock?">
 <meta property="og:image" content="https://phillrok1234.github.io/sheeple/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -465,7 +465,7 @@ function finish(note) {
     catch (e) { if (e.name !== 'AbortError') share.textContent = "couldn't share"; }
   } }, 'share result');
   show(kicker(`day ${S.day} · done`), el('div', { class: 'score' }, el('span', { class: 'tag big' }, nf(S.sum)), el('h2', {}, avg >= 75 ? 'you are the flock' : avg >= 40 ? 'true sheep' : avg >= 12 ? 'edge of the flock' : 'black sheep')),
-    el('p', {}, `out of ${S.maxPoints}. that's today's five: new questions in ${untilReset()}.`),
+    el('p', {}, `out of ${S.maxPoints}. that's today's ${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][S.perDay] ?? S.perDay}: new questions in ${untilReset()}.`),
     el('p', { class: 'note' }, 'your score keeps moving while others play. check back later.'),
     S.betterThan != null && el('p', {}, `better than ${S.betterThan}% of ${nf(S.players)} sheep today.`),
     S.streak > 1 && el('p', {}, `${S.streak}-day streak.`),

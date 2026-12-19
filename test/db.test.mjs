@@ -18,7 +18,7 @@ const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
-  assert.equal(await one('select count(*)::int from herd.questions'), 50);
+  assert.equal(await one('select count(*)::int from herd.questions'), 70);
   assert.ok(await one('select min(c)::int >= 8 from (select count(*) c from herd.labels group by pos) x'));
 });
 test('Schreibweisen fallen zusammen', async () => {
@@ -228,4 +228,22 @@ test('Geheimer Neustart: heutige Antworten raus aus der Zählung, dann neu spiel
   assert.equal(await one('select n from herd.asked where day = 1 and idx = 0'), 1);
   const s = await state(a); assert.equal(s.started, false); assert.equal(s.results.length, 0);
   assert.equal((await next(a)).idx, 0);
+});
+test('Mehr Fragen pro Tag ab einem Stichtag: Reihenfolge lückenlos, alte Tage bleiben bei fünf', async () => {
+  await db.exec('update herd.config set per_day = 7, per_day_before = 5, per_day_from = 2');
+  try {
+    const a = uuid();
+    for (let i = 0; i < 5; i++) await play(a, 'Water');
+    let s = await state(a); assert.ok(s.done); assert.equal(s.perDay, 5); assert.equal(s.maxPoints, 500);
+    await assert.rejects(next(a), /done/);
+    await at(Date.parse('2026-12-15T23:00:01Z'));
+    s = await state(a); assert.equal(s.perDay, 7); assert.equal(s.maxPoints, 700); assert.equal(s.yesterday.results.length, 5);
+    const pos = [];
+    for (let i = 0; i < 7; i++) { const q = await next(a); pos.push(await one('select herd.pos_of($1,$2)', [q.day, q.idx])); await answer(a, q.day, q.idx, 'Water'); }
+    assert.deepEqual(pos, [5, 6, 7, 8, 9, 10, 11]);
+    s = await state(a); assert.ok(s.done); assert.equal(s.streak, 2); assert.equal(s.results.length, 7);
+    await at(Date.parse('2026-12-16T23:00:01Z'));
+    assert.equal(await one('select herd.pos_calc(3, 0)'), 12);
+    assert.equal((await state(a)).yesterday.results.length, 7);
+  } finally { await db.exec('update herd.config set per_day = 5, per_day_before = 5, per_day_from = null'); }
 });

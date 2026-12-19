@@ -16,6 +16,9 @@ create table if not exists herd.config(
   show_from int not null default 3,          -- unbekannte Antworten erst ab so vielen Stimmen öffentlich
   max_new_per_ip int not null default 60     -- neue Spieler je Anschluss und Stunde
 );
+-- Fragen pro Tag umstellen: ab Tag per_day_from gilt per_day, davor per_day_before
+alter table herd.config add column if not exists per_day_before int not null default 5;
+alter table herd.config add column if not exists per_day_from int;
 create table if not exists herd.questions(pos int primary key, text text not null, blocked text[] not null default '{}', blocked_keys text[] not null default '{}');
 create table if not exists herd.alias_raw(pos int, grp int, ord int, name text, primary key(pos, grp, ord));
 create table if not exists herd.aliases(pos int, key text, canon text not null, primary key(pos, key));
@@ -167,13 +170,24 @@ end $$;
 create or replace function herd.today() returns int language sql stable set search_path = herd as
 $$ select (herd.now() at time zone 'Europe/Berlin')::date - (select start_date from config) + 1 $$;
 
+create or replace function herd.per_day(d int) returns int language sql stable set search_path = herd as
+$$ select case when c.per_day_from is null or d >= c.per_day_from then c.per_day else c.per_day_before end from config c $$;
+
+-- Fragenreihenfolge: Tage laufen lückenlos durch die Liste, auch wenn sich die Zahl pro Tag ändert
+create or replace function herd.pos_calc(d int, i int) returns int language plpgsql stable set search_path = herd as $$
+declare c int := (select count(*) from questions); f int; k int; cf config := cfg();
+begin
+  f := coalesce(cf.per_day_from, 1);
+  k := case when d < f then (d - 1) * cf.per_day_before + i else (f - 1) * cf.per_day_before + (d - f) * cf.per_day + i end;
+  return (k % c + c) % c;
+end $$;
+
 create or replace function herd.pos_of(d int, i int) returns int language plpgsql set search_path = herd as $$
 declare p int; c int;
 begin
   select pos into p from schedule where day = d and idx = i;
   if p is null then
-    select count(*) into c from questions;
-    p := (((d - 1) * (cfg()).per_day + i) % c + c) % c;
+    p := pos_calc(d, i);
     insert into schedule values (d, i, p) on conflict do nothing returning pos into p;
     if p is not null then          -- erster Zugriff auf diesen Spieltag: Umfrage-Antworten als Startbestand übernehmen
       insert into tally (day, idx, key, label, n) select d, i, s.key, s.label, s.n from survey s where s.pos = p
@@ -245,7 +259,7 @@ begin
   select * into r from plays where player = p and day = d and status = 0;
   if not found then
     select count(*) into c from plays where player = p and day = d;
-    if c >= (cfg()).per_day then raise exception 'done'; end if;
+    if c >= per_day(d) then raise exception 'done'; end if;
     if c = 0 and not exists (select 1 from plays where player = p) then perform admit(); end if;
     insert into plays (player, day, idx, pos, shown_at) values (p, d, c, pos_of(d, c), herd.now()) on conflict do nothing;
     select * into r from plays where player = p and day = d and idx = c;
@@ -289,10 +303,10 @@ begin
   with m as (select idx, max(n) top from tally where day = d group by idx),
   sc as (select sum(case when p.status = 1 then points(t.n, m.top) else 0 end)::int s
     from plays p left join tally t on t.day = p.day and t.idx = p.idx and t.key = p.key left join m on m.idx = p.idx
-    where p.day = d and p.status > 0 group by p.player having count(*) = (cfg()).per_day),
+    where p.day = d and p.status > 0 group by p.player having count(*) = per_day(d)),
   h as (select s, count(*)::int c from sc group by s)
   select d, now() + interval '30 seconds', array_agg(coalesce(h.c, 0) order by g), coalesce(sum(h.c), 0)
-    into v from generate_series(0, (cfg()).per_day * 100) g left join h on h.s = g;
+    into v from generate_series(0, per_day(d) * 100) g left join h on h.s = g;
   insert into stats values (v.*) on conflict (day) do update set until = excluded.until, hist = excluded.hist, players = excluded.players;
   return v;
 end $$;
@@ -303,11 +317,11 @@ begin
   if p is not null then perform expire(p, d); end if;
   select coalesce(jsonb_agg(result(d, idx, status, key) order by idx), '[]') into res from plays where player = p and day = d and status <> 0;
   select coalesce(sum((x->>'points')::int), 0), count(*) into total, n from jsonb_array_elements(res) x;
-  s := jsonb_build_object('day', d, 'perDay', c.per_day, 'seconds', c.seconds, 'maxPoints', c.per_day * 100, 'today', asked_n(d, 0),
-    'started', exists (select 1 from plays where player = p and day = d), 'done', n = c.per_day, 'sum', total, 'results', res);
-  if n = c.per_day then
+  s := jsonb_build_object('day', d, 'perDay', per_day(d), 'seconds', c.seconds, 'maxPoints', per_day(d) * 100, 'today', asked_n(d, 0),
+    'started', exists (select 1 from plays where player = p and day = d), 'done', n = per_day(d), 'sum', total, 'results', res);
+  if n = per_day(d) then
     dist := distribution(d);
-    for r in select day from plays where player = p and idx = c.per_day - 1 and status > 0 order by day desc limit 1000 loop
+    for r in select day from plays where player = p and idx = per_day(day) - 1 and status > 0 order by day desc limit 1000 loop
       exit when r.day <> d - streak; streak := streak + 1;
     end loop;
     s := s || jsonb_build_object('streak', streak, 'players', dist.players);
@@ -318,7 +332,7 @@ begin
   if d > 1 then
     played := exists (select 1 from plays where player = p and day = d - 1);
     select jsonb_agg(result(d - 1, g, coalesce(pl.status, 2), pl.key) order by g) into y
-      from generate_series(0, c.per_day - 1) g left join plays pl on pl.player = p and pl.day = d - 1 and pl.idx = g;
+      from generate_series(0, per_day(d - 1) - 1) g left join plays pl on pl.player = p and pl.day = d - 1 and pl.idx = g;
     if exists (select 1 from jsonb_array_elements(y) x where (x->>'asked')::int > 0) then
       s := s || jsonb_build_object('yesterday', jsonb_build_object('day', d - 1, 'played', played,
         'sum', (select sum((x->>'points')::int) from jsonb_array_elements(y) x), 'results', y));
@@ -380,7 +394,7 @@ create or replace function herd.survey_next(p uuid, lim int default 10) returns 
 declare c int := (select count(*) from questions); first int; qs jsonb;
 begin
   if p is null then raise exception 'no-player'; end if;
-  first := (((today() - 1) * (cfg()).per_day) % c + c) % c;
+  first := pos_calc(today(), 0);
   select coalesce(jsonb_agg(jsonb_build_object('pos', q.pos, 'question', q.text) order by (q.pos - first + c) % c), '[]') into qs
     from (select * from questions q where not exists (select 1 from survey_done sd where sd.player = p and sd.pos = q.pos)
           order by (q.pos - first + c) % c limit greatest(1, least(lim, 50))) q;
