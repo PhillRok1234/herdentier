@@ -74,5 +74,20 @@ const icon = (S, file) => writeFileSync(new URL('../docs/' + file, import.meta.u
   meadow(rect, W, H, 11, 9); rect(22, 3, 4, 4, '#f2d27a');
   sheep(rect, 4, 12, 3, PAL, false);
 }));
-icon(6, 'icon-180.png'); icon(17, 'icon-512.png'); icon(1, 'icon-32.png');
-console.log('og.png, icon-180.png, icon-512.png, icon-32.png');
+icon(6, 'icon-180.png'); icon(17, 'icon-512.png');
+// Tab icon: on a small tab the meadow scene is mush. Plain green tile with rounded corners and one big sheep (sprite at 2×).
+const TAB = (rect, W, H) => {
+  rect(0, 0, W, H, '#4e9139'); rect(0, H - 2, W, 2, '#3f7d34');
+  sheep(rect, 1, 3, 2, PAL, false);
+};
+const corners = (W, H) => [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]];
+writeFileSync(new URL('../docs/icon-32.png', import.meta.url), art(16, 16, 2, TAB));
+{ // same picture as SVG, crisp at every size
+  const cells = []; TAB((x, y, w, h, c) => cells.push([x, y, w, h, c]), 16, 16);
+  const cut = new Set(corners(16, 16).map(p => p.join()));
+  const px = new Map(); for (const [x, y, w, h, c] of cells) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (!cut.has(i + ',' + j)) px.set(i + ',' + j, c);
+  const byColor = {}; for (const [k, c] of px) (byColor[c] ??= []).push(k.split(',').map(Number));
+  const paths = Object.entries(byColor).map(([c, ps]) => `<path fill="${c}" d="${ps.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')}"/>`).join('');
+  writeFileSync(new URL('../docs/favicon.svg', import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${paths}</svg>\n`);
+}
+console.log('og.png, icon-180.png, icon-512.png, icon-32.png, favicon.svg');

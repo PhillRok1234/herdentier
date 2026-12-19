@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="Sheeple">
 <meta name="theme-color" content="#7cb2d2">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23fffdf5' d='M1 0h4v1H1zM0 1h5v2H0zM1 3h4v1H1z'/%3E%3Cpath fill='%2324152b' d='M5 1h2v2H5zM1 4h1v1H1zM4 4h1v1H4z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/silkscreen-bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/vt323.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -116,6 +116,9 @@ summary>span:first-child{flex:1} summary strong{display:block;font-weight:700;li
 .actions.pair button{flex:1 1 0;min-width:0;padding:12px 10px}
 details.past{border:0} details.past>summary{font:400 22px/1.1 var(--sys);padding:4px 0;color:var(--soft)} details.past[open]>summary{color:var(--ink)}
 .note{font-size:16px;color:var(--soft)}
+button.mini{min-height:38px;padding:6px 12px;font-size:21px;background:var(--tag);color:var(--ink);box-shadow:0 0 0 3px var(--ink),inset 0 -4px 0 #d9a514,3px 3px 0 3px var(--ink)}
+button.mini:active{box-shadow:0 0 0 3px var(--ink),inset 0 -2px 0 #d9a514,1px 1px 0 3px var(--ink)}
+.stats .mini{margin-left:auto}
 .note a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -434,7 +437,7 @@ function start() {
       el('li', {}, 'type the first thing that comes to mind.'),
       el('li', {}, 'the more people said the same, the more points. top answer = 100.'),
       el('li', {}, `${['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][S.perDay] ?? S.perDay} questions a day, ${S.seconds} seconds each.`)),
-    el('div', { class: 'stats' }, el('span', {}, 'day ', el('b', {}, S.day)), el('span', {}, el('b', {}, nf(S.today)), ' sheep today'), el('span', {}, 'reset in ', el('b', {}, untilReset()))),
+    el('div', { class: 'stats' }, el('span', {}, 'day ', el('b', {}, S.day)), el('span', {}, el('b', {}, nf(S.today)), ' sheep today'), el('span', {}, 'reset in ', el('b', {}, untilReset())), shareButton()),
     el('div', { class: 'actions' }, el('button', { onclick: ask }, S.started ? '▶ keep going' : '▶ join the flock'), S.day > 1 && el('button', { class: 'plain', onclick: practice }, 'practice past days')),
     S.yesterday && past());
 }
@@ -523,6 +526,19 @@ async function refresh(ev) {
     : `no change yet · the flock is still voting (${t})`;
   finish(note);
 }
+// Sheeple weiterempfehlen: natives Teilen, wo es das gibt, sonst Link kopieren mit kurzer Rückmeldung
+const HOME = 'https://playsheeple.net';
+function shareButton() {
+  const label = '🐑 share sheeple', b = el('button', { class: 'mini', 'aria-live': 'polite' }, label);
+  const flash = t => { b.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => b.textContent = label, 2200); };
+  b.onclick = async () => {
+    const data = { title: 'Sheeple', text: 'Sheeple: guess what everyone else answers. New questions every day 🐑', url: HOME };
+    if (navigator.share) { try { return await navigator.share(data); } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(HOME); flash('link copied ✓'); }
+    catch { flash(HOME.replace('https://', '')); }                 // kein Zugriff auf die Zwischenablage: Adresse zeigen
+  };
+  return b;
+}
 function finish(note) {
   resting = true;
   document.body.classList.add('playing'); steps(); const avg = S.sum / S.perDay; Stage.herd(Math.max(0, S.players - 1), true);
@@ -536,6 +552,7 @@ function finish(note) {
     el('p', { class: 'note' }, 'your score keeps moving while others play. check back later.'),
     S.betterThan != null && el('p', {}, `better than ${S.betterThan}% of ${nf(S.players)} sheep today.`),
     S.streak > 1 && el('p', {}, `${S.streak}-day streak.`),
+    el('div', { class: 'stats' }, el('span', {}, 'know someone who thinks like the herd?'), shareButton()),
     el('div', { class: 'actions' }, share, el('button', { class: 'plain', onclick: refresh }, 'refresh score'), S.day > 1 ? el('button', { class: 'plain', onclick: practice }, '▶ practice past days') : el('button', { class: 'plain', disabled: true }, 'practice opens tomorrow')),
     note && el('p', { class: 'note', role: 'status' }, note),
     el('div', {}, list(S.results)), S.yesterday && past());
