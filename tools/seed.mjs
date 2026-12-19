@@ -8,7 +8,7 @@ for (const line of readFileSync(new URL('../questions.txt', import.meta.url), 'u
   else if (line.startsWith('!')) qs.at(-1).blocked.push(...line.slice(1).split(',').map(s => s.trim()).filter(Boolean));
   else qs.push({ text: line, groups: [], blocked: [] });
 }
-if (qs.length % 5) throw new Error(`${qs.length} Fragen, muss durch 5 teilbar sein`);
+if (!qs.length) throw new Error('keine Fragen');
 const out = ['begin;', 'delete from herd.alias_raw;', 'delete from herd.keyword_raw;'];
 qs.forEach((q, pos) => {
   out.push(`insert into herd.questions(pos, text, blocked) values (${pos}, ${lit(q.text)}, array[${q.blocked.map(lit).join(',')}]::text[])

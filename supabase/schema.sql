@@ -28,6 +28,8 @@ create table if not exists herd.merges(pos int, key text, canon text not null, p
 create table if not exists herd.keyword_raw(pos int, grp int, kw text, primary key(pos, grp, kw));
 create table if not exists herd.keywords(pos int, kw text, canon text not null, primary key(pos, kw, canon));
 create table if not exists herd.schedule(day int, idx int, pos int not null, primary key(day, idx));
+-- Einzelne Tage mit abweichender Fragenzahl (z. B. Tag 4: 7 statt 5). done_at = so viele Antworten reichen für die Serie.
+create table if not exists herd.day_size(day int primary key, n int not null, done_at int);
 create table if not exists herd.plays(player uuid, day int, idx int, pos int not null, shown_at timestamptz not null,
   status smallint not null default 0, key text, primary key(player, day, idx));
 create index if not exists plays_day on herd.plays(day, idx, key);
@@ -171,7 +173,11 @@ create or replace function herd.today() returns int language sql stable set sear
 $$ select (herd.now() at time zone 'Europe/Berlin')::date - (select start_date from config) + 1 $$;
 
 create or replace function herd.per_day(d int) returns int language sql stable set search_path = herd as
-$$ select case when c.per_day_from is null or d >= c.per_day_from then c.per_day else c.per_day_before end from config c $$;
+$$ select coalesce((select s.n from day_size s where s.day = d),
+  (select case when c.per_day_from is null or d >= c.per_day_from then c.per_day else c.per_day_before end from config c)) $$;
+-- letzte Frage, die für die Serie beantwortet sein muss
+create or replace function herd.streak_idx(d int) returns int language sql stable set search_path = herd as
+$$ select coalesce((select s.done_at from day_size s where s.day = d), per_day(d)) - 1 $$;
 
 -- Fragenreihenfolge: Tage laufen lückenlos durch die Liste, auch wenn sich die Zahl pro Tag ändert
 create or replace function herd.pos_calc(d int, i int) returns int language plpgsql stable set search_path = herd as $$
@@ -321,7 +327,7 @@ begin
     'started', exists (select 1 from plays where player = p and day = d), 'done', n = per_day(d), 'sum', total, 'results', res);
   if n = per_day(d) then
     dist := distribution(d);
-    for r in select day from plays where player = p and idx = per_day(day) - 1 and status > 0 order by day desc limit 1000 loop
+    for r in select day from plays where player = p and idx = streak_idx(day) and status > 0 order by day desc limit 1000 loop
       exit when r.day <> d - streak; streak := streak + 1;
     end loop;
     s := s || jsonb_build_object('streak', streak, 'players', dist.players);

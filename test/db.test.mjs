@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { openDb } from '../tools/db.mjs';
 
@@ -14,11 +15,11 @@ const play = async (p, t) => { const q = await next(p); return answer(p, q.day, 
 const key = s => one('select herd.key($1)', [s]);
 const survey = p => one('select public.herd_survey_next($1)', [p]);
 const sAnswer = (p, pos, t) => one('select public.herd_survey_answer($1,$2,$3)', [p, pos, t]);
-const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done, herd.ai_checked, herd.ai_runs, herd.practice_done'); await at(Date.parse('2026-12-15T10:00:00Z')); };
+const fresh = async () => { await db.exec('truncate herd.plays, herd.tally, herd.asked, herd.stats, herd.merges, herd.schedule, herd.fresh, herd.survey, herd.survey_done, herd.ai_checked, herd.ai_runs, herd.practice_done, herd.day_size'); await at(Date.parse('2026-12-15T10:00:00Z')); };
 test.beforeEach(fresh);
 
 test('Fragenkatalog', async () => {
-  assert.equal(await one('select count(*)::int from herd.questions'), 115);
+  assert.equal(await one('select count(*)::int from herd.questions'), 117);
   assert.ok(await one('select min(c)::int >= 8 from (select count(*) c from herd.labels group by pos) x'));
 });
 test('Schreibweisen fallen zusammen', async () => {
@@ -246,4 +247,44 @@ test('Mehr Fragen pro Tag ab einem Stichtag: Reihenfolge lückenlos, alte Tage b
     assert.equal(await one('select herd.pos_calc(3, 0)'), 12);
     assert.equal((await state(a)).yesterday.results.length, 7);
   } finally { await db.exec('update herd.config set per_day = 5, per_day_before = 5, per_day_from = null'); }
+});
+test('Tag 4 nachträglich auf sieben Fragen: Spielstände bleiben, Feiertagsfragen bleiben an ihren Tagen', async () => {
+  await db.exec('update herd.config set per_day = 7, per_day_before = 5, per_day_from = 5');   // wie live
+  try {
+    const day = d => Date.parse(`2026-12-${14 + d}T10:00:00Z`);
+    const [a, b, c] = [uuid(), uuid(), uuid()];
+    for (let d = 1; d <= 3; d++) { await at(day(d)); for (let i = 0; i < 5; i++) await play(a, 'Water'); }
+    await at(day(4));
+    for (let i = 0; i < 5; i++) { await play(a, 'Phone'); await play(c, 'Phone'); }
+    for (let i = 0; i < 3; i++) await play(b, 'Phone');
+    const before = await state(a);
+    assert.ok(before.done); assert.equal(before.streak, 4); assert.equal(before.perDay, 5);
+
+    await db.exec(readFileSync(new URL('../supabase/seven-today.sql', import.meta.url), 'utf8'));
+    await assert.rejects(db.exec(readFileSync(new URL('../supabase/seven-today.sql', import.meta.url), 'utf8')), /schon umgestellt/);
+
+    let s = await state(a);                                   // fertig mit 5: Antworten bleiben, 2 Fragen offen
+    assert.equal(s.perDay, 7); assert.equal(s.maxPoints, 700); assert.equal(s.done, false); assert.ok(s.started);
+    assert.deepEqual(s.results, before.results); assert.equal(s.sum, before.sum);
+    let q = await next(a); assert.equal(q.idx, 5); assert.equal(q.question, 'Name something people put on toast.');
+    await answer(a, 4, 5, 'Butter');
+    q = await next(a); assert.equal(q.idx, 6); assert.equal(q.question, 'Name something people forget to charge.');
+    await answer(a, 4, 6, 'Phone');
+    s = await state(a); assert.ok(s.done); assert.equal(s.results.length, 7); assert.equal(s.streak, 4);
+    await assert.rejects(next(a), /done/);
+
+    const pos = [];                                           // mitten im Spiel: einfach weiter bis 7
+    for (let i = 3; i < 7; i++) { q = await next(b); assert.equal(q.idx, i); pos.push(await one('select herd.pos_of(4, $1)', [i])); await answer(b, 4, i, 'Phone'); }
+    assert.deepEqual(pos, [18, 19, 115, 116]);
+
+    await at(day(5));                                         // c spielt die Zusatzfragen nie: Serie hält trotzdem
+    s = await state(c); assert.equal(s.yesterday.results.length, 7); assert.equal(s.yesterday.results[5].outcome, 'empty');
+    const p5 = [];
+    for (let i = 0; i < 7; i++) { q = await next(c); p5.push(await one('select herd.pos_of(5, $1)', [i])); await answer(c, 5, i, 'Water'); }
+    assert.deepEqual(p5, [20, 21, 22, 23, 24, 25, 26]);       // Tag 5 unverändert
+    assert.equal((await state(c)).streak, 2);
+    assert.equal(await one('select text from herd.questions where pos = herd.pos_calc(9, 4)'), await one('select text from herd.questions where pos = 52'));
+    assert.match(await one('select text from herd.questions where pos = herd.pos_calc(9, 4)'), /Christmas/);   // 24.12. = live Tag 9
+    assert.match(await one('select text from herd.questions where pos = herd.pos_calc(16, 1)'), /New Year's Eve/); // 31.12. = live Tag 16
+  } finally { await db.exec('update herd.config set per_day = 5, per_day_before = 5, per_day_from = null; truncate herd.day_size'); }
 });
