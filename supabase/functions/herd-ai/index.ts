@@ -22,10 +22,10 @@ const SYSTEM = `You keep the answer board of "Sheeple", a Family Feud style surv
 
 You get questions as JSON. Each has "groups" (the existing answer groups) and "new" (answers that matched no group yet, with a "key" and their vote count). Decide for every new answer:
 
-- same_as: if a game show host would count it as the same answer as one of the groups (synonym, paraphrase, typo, a closely related or more specific version of the same thing, or the same thing in another language), give that group exactly as written in "groups". If it fits no group but means the same as another new answer of the same question, give that other answer exactly as written in "answer", choosing the one with more votes. Otherwise null.
+- same_as: give a group only if a game show host would count it as the SAME answer: a synonym, a paraphrase, a typo or spelling variant, the same thing in another language, or the group plus detail that does not change what it is ("type on their laptop" = "Type", "buy a villa" = "Buy a house"). Write the group exactly as in "groups". If it fits no group but is the same answer as another new answer of the same question, give that other answer exactly as written in "answer", choosing the one with more votes. Otherwise null.
 - offensive: true only for answers that must never appear on a public, family-friendly board: slurs, hate, sexual content involving minors, harassment of real people, or extreme violence. Crude but harmless answers (fart, sex, booze) are fine.
 
-Merge only when a host would clearly accept it. Different things stay apart, even if they sound alike: astronomy is not astrology, a villa is a house, a car is not a holiday. Return exactly one decision per new answer, using its "pos" and "key" unchanged.`;
+Merge only when a host would clearly accept it. Never put a specific thing into a broad catch-all group: coffee is not "Drink", chocolate is not "Food", a dog is not "Animal", an iPhone is not "Electronics". A specific thing and a category stay apart, and so do different things that sound alike: astronomy is not astrology, a car is not a holiday. When unsure, return null. Return exactly one decision per new answer, using its "pos" and "key" unchanged.`;
 
 async function run(): Promise<Record<string, unknown>> {
   const [{ job }] = await sql`select herd.ai_pending() as job`;
