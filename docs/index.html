@@ -35,7 +35,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--sky) 0 var(--horizon,35vh),transparent var(--horizon,35vh)),var(--turf,none) 0 0/var(--tile,auto) repeat,var(--grass);image-rendering:pixelated;color:var(--ink);font:400 24px/1.2 var(--sys);-webkit-text-size-adjust:100%;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
 .silk{font-family:Silk,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
 header{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto;padding:12px 14px 0;pointer-events:none}
-header .logo{font:700 16px/1 Silk,monospace;color:var(--ink);opacity:0;transition:opacity .3s;pointer-events:auto;cursor:default;-webkit-user-select:none;user-select:none}
+header .logo{display:block;line-height:0;opacity:0;transition:opacity .3s;pointer-events:auto;cursor:default;-webkit-user-select:none;user-select:none}
+header .logo canvas{display:block;image-rendering:pixelated}
 body.playing header .logo{opacity:1}
 #steps{display:flex;gap:5px;transition:opacity .3s}
 body:not(.playing) #steps{opacity:0}
@@ -124,7 +125,7 @@ button.mini:active{box-shadow:0 0 0 3px var(--ink),inset 0 -2px 0 #d9a514,1px 1p
 </style>
 </head>
 <body>
-<header><span class="logo">Sheeple</span><div id="steps" role="img"></div></header>
+<header><span class="logo" role="img" aria-label="Sheeple"></span><div id="steps" role="img"></div></header>
 <div id="scene" aria-hidden="true">
   <canvas id="cv"></canvas>
   <div id="title"><h1><span class="vh">Sheeple</span></h1><p class="vh">the daily flock</p></div>
@@ -368,8 +369,9 @@ window.Logo = (() => {
     const g = c.getContext('2d'); g.fillStyle = INK; m.forEach((row, y) => row.forEach((b, x) => b && g.fillRect(x, y, 1, 1))); c.className = 'sub';
     return c;
   }
-  const logo = big(), tag = sub();
+  const logo = big(), tag = sub(), mini = big();
   $('#title h1').prepend(logo); $('#title').append(tag);
+  $('header .logo').append(mini);
   // size: as big as fits under the sky, coarse whole pixels only
   function fit() {
     const sky = parseFloat(getComputedStyle(document.body).getPropertyValue('--skypx')) || 120, vw = innerWidth;
@@ -378,6 +380,8 @@ window.Logo = (() => {
     Object.assign(logo.style, { width: logo.width * k + 'px', height: logo.height * k + 'px' });
     Object.assign(tag.style, { width: tag.width * sk + 'px', height: tag.height * sk + 'px' });
     $('#title').style.setProperty('--subgap', 2 * sk + 'px');
+    const m = vw >= 700 ? 3 : 2;                                  // kleines Logo oben während des Spiels
+    Object.assign(mini.style, { width: mini.width * m + 'px', height: mini.height * m + 'px' });
   }
   fit();
   return { fit };
