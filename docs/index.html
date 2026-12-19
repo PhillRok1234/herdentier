@@ -32,7 +32,7 @@
 *{box-sizing:border-box;margin:0}
 html{background:var(--grass)}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--sky) 0 var(--horizon,35vh),var(--grass) var(--horizon,35vh));color:var(--ink);font:400 24px/1.2 var(--sys);-webkit-text-size-adjust:100%;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
+body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(var(--sky) 0 var(--horizon,35vh),transparent var(--horizon,35vh)),var(--turf,none) 0 0/var(--tile,auto) repeat,var(--grass);image-rendering:pixelated;color:var(--ink);font:400 24px/1.2 var(--sys);-webkit-text-size-adjust:100%;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
 .silk{font-family:Silk,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
 header{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto;padding:12px 14px 0;pointer-events:none}
 header .logo{font:700 16px/1 Silk,monospace;color:var(--ink);opacity:0;transition:opacity .3s;pointer-events:auto;cursor:default;-webkit-user-select:none;user-select:none}
@@ -45,8 +45,10 @@ body:not(.playing) #steps{opacity:0}
 #cv{position:absolute;left:50%;top:0;transform:translateX(-50%);image-rendering:pixelated}
 #title h1{pointer-events:auto;-webkit-user-select:none;user-select:none}
 #title{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;transition:opacity .4s,transform .4s}
-#title h1{font:700 min(64px,11vw,calc(var(--skypx,120px) * .42))/1 Silk,monospace;color:var(--wool);letter-spacing:.02em;text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 4px 0 var(--ink),4px 0 0 var(--ink)}
-#title p{margin-top:6px;font:400 19px/1 var(--sys);letter-spacing:.14em;color:var(--ink);text-transform:uppercase}
+#title h1{display:inline-block;line-height:0}
+#title canvas{display:block;margin:0 auto;image-rendering:pixelated}
+#title .sub{margin-top:var(--subgap,6px)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.playing #title{opacity:0;transform:translateY(-12px)}
 /* Schilder über den Gattern */
 #pens{position:absolute;top:0;display:grid;align-items:end;pointer-events:none}
@@ -122,7 +124,7 @@ details.past{border:0} details.past>summary{font:400 22px/1.1 var(--sys);padding
 <header><span class="logo">Sheeple</span><div id="steps" role="img"></div></header>
 <div id="scene" aria-hidden="true">
   <canvas id="cv"></canvas>
-  <div id="title"><h1>Sheeple</h1><p>the daily flock</p></div>
+  <div id="title"><h1><span class="vh">Sheeple</span></h1><p class="vh">the daily flock</p></div>
   <div id="pens"></div><div id="legend"></div><div id="skip">tap to skip</div>
 </div>
 <main><div id="app" class="panel" aria-live="polite"></div></main>
@@ -168,7 +170,9 @@ const Stage = window.Stage = (() => {
   function paintBg() {
     bg = document.createElement('canvas'); bg.width = W; bg.height = H; const g = bg.getContext('2d'), r = seeded(11);
     g.fillStyle = '#7cb2d2'; g.fillRect(0, 0, W, SKY);
-    g.fillStyle = '#8fc0db'; g.fillRect(0, SKY - 14, W, 14);
+    const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];          // Dunst über den Hügeln weich einrastern statt harter Stufe
+    g.fillStyle = '#8fc0db';
+    for (let y = SKY - 24; y < SKY; y++) { const t = (y - (SKY - 24)) / 18 * 16; for (let x = 0; x < W; x++) if (bayer[y & 3][x & 3] < t) g.fillRect(x, y, 1, 1); }
     g.fillStyle = '#f2d27a'; g.fillRect(W - 22, 7, 8, 8); g.fillRect(W - 23, 8, 10, 6); g.fillRect(W - 21, 6, 6, 10);           // sun
     const hill = (base, amp, freq, phase, col) => { g.fillStyle = col; for (let x = 0; x < W; x++) { const y = Math.round(base - amp * (.5 + .5 * Math.sin(x * freq + phase))); g.fillRect(x, y, 1, SKY - y + 1); } };
     hill(SKY - 2, 9, .045, 1.3, '#6a9a83'); hill(SKY + 1, 6, .07, 4, '#3f7d34');
@@ -176,17 +180,24 @@ const Stage = window.Stage = (() => {
     for (let i = 0; i < W * (H - SKY) / 7; i++) { g.fillStyle = r() < .55 ? '#447f32' : '#5ea447'; g.fillRect(r() * W | 0, SKY + r() * (H - SKY) | 0, 1, 1 + (r() < .4)); }
     for (let i = 0; i < W * (H - SKY) / 200; i++) { const x = r() * W | 0, y = SKY + 3 + r() * (H - SKY - 3) | 0; g.fillStyle = ['#efe8d6', '#e9bf3f', '#e58ea0', '#b39ae0'][r() * 4 | 0]; g.fillRect(x, y, 1, 1); g.fillStyle = '#356b28'; g.fillRect(x, y + 1, 1, 1); }
   }
+  function turf() {
+    const T = 48, c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d'), r = seeded(29);
+    g.fillStyle = '#4e9139'; g.fillRect(0, 0, T, T);
+    for (let i = 0; i < T * T / 7; i++) { g.fillStyle = r() < .55 ? '#447f32' : '#5ea447'; g.fillRect(r() * T | 0, r() * T | 0, 1, 1 + (r() < .4)); }
+    for (let i = 0; i < T * T / 200; i++) { const x = r() * T | 0, y = r() * (T - 1) | 0; g.fillStyle = ['#efe8d6', '#e9bf3f', '#e58ea0', '#b39ae0'][r() * 4 | 0]; g.fillRect(x, y, 1, 1); g.fillStyle = '#356b28'; g.fillRect(x, y + 1, 1, 1); }
+    document.body.style.setProperty('--turf', `url(${c.toDataURL()})`); document.body.style.setProperty('--tile', T * PX + 'px');
+  }
   function layout() {
     const box = $('#scene');
     // Pixelgröße: Handy 3, großer Bildschirm bis 6, damit Schafe und Wiese nicht winzig werden
     PX = Math.max(3, Math.min(6, Math.floor(Math.min(box.clientWidth / 300, box.clientHeight / 110))));
-    const nW = Math.floor(box.clientWidth / PX), nH = Math.max(50, Math.floor(box.clientHeight / PX));
+    const nW = Math.ceil(box.clientWidth / PX), nH = Math.max(50, Math.ceil(box.clientHeight / PX));
     if (nW === W && nH === H && cv.style.width === W * PX + 'px') return;
     const sx = W ? nW / W : 1, sy = H ? nH / H : 1;
     W = nW; H = nH; SKY = Math.round(H * .34); PEN_H = Math.round((H - SKY) * .46);
     cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
     document.body.style.setProperty('--horizon', SKY * PX + 'px'); document.body.style.setProperty('--skypx', SKY * PX + 'px');
-    paintBg();
+    paintBg(); turf(); window.Logo?.fit();
     if (!clouds.length) { const r = seeded(3); for (let i = 0; i < 4; i++) clouds.push({ img: cloudSprite(r), x: r() * W, y: 4 + r() * (SKY * .45), v: .6 + r() * 1.2 }); }
     for (const c of clouds) c.y = Math.min(c.y, Math.max(2, SKY - 18));
     const old = pens.map(p => ({ ...p }));
@@ -323,6 +334,50 @@ const Stage = window.Stage = (() => {
   }
   const arrived = () => { const moving = sheep.filter(s => s.way.length && s.speed > 20); return sheep.length ? 1 - moving.length / sheep.length : 1; };
   return { herd, run, advance, fit: layout, zoomOut, arrived };
+})();
+
+/* ---------- the logo: real pixel art, bold 5×7 letters with a 3D edge and a sheep on top ---------- */
+window.Logo = (() => {
+  const INK = '#24152b', WOOL = '#fffdf5', SHADE = '#d8cdb8';
+  const G = { S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'], H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'], P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+    L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'], T: ['###', '.#.', '.#.', '.#.', '.#.'], D: ['##.', '#.#', '#.#', '#.#', '##.'],
+    A: ['.#.', '#.#', '###', '#.#', '#.#'], I: ['###', '.#.', '.#.', '.#.', '###'], Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], F: ['###', '#..', '##.', '#..', '#..'],
+    O: ['.#.', '#.#', '#.#', '#.#', '.#.'], C: ['.##', '#..', '#..', '#..', '.##'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], h: ['#.#', '#.#', '###', '#.#', '#.#'],
+    e: ['###', '#..', '##.', '#..', '###'], l: ['#..', '#..', '#..', '#..', '###'], ' ': ['...', '...', '...', '...', '...'] };
+  const SHEEP = ['.wwww..', 'wwwwwhh', 'swwwwhe', '.ssss..', '.l..l..'];
+  const mask = (word, bold) => {                       // letters as 0/1 rows; bold doubles every stroke to the right
+    const gw = G[word[0]][0].length + (bold ? 1 : 0), m = Array.from({ length: G[word[0]].length }, () => Array(word.length * (gw + 1) - 1).fill(0));
+    [...word].forEach((ch, n) => G[ch].forEach((row, y) => [...row].forEach((b, x) => { if (b === '#') { m[y][n * (gw + 1) + x] = 1; if (bold) m[y][n * (gw + 1) + x + 1] = 1; } })));
+    return m;
+  };
+  function big() {
+    const m = mask('SHEEPLE', true), mh = m.length, mw = m[0].length, D = 2, TOP = 6, near = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (m[y + j]?.[x + i]) return 1; return 0; };
+    const c = document.createElement('canvas'); c.width = mw + 3 + D; c.height = TOP + mh + 2 + D; const g = c.getContext('2d'), px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+    for (let s = D; s >= 0; s--) for (let y = -1; y <= mh; y++) for (let x = -1; x <= mw; x++) if (near(x, y)) px(x + 1 + s, y + 1 + TOP + s, INK);   // 3D edge and outline
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (m[y][x]) px(x + 1, y + 1 + TOP, WOOL);
+    const pal = { w: WOOL, s: SHADE, h: INK, e: INK, l: INK }, sx = mw - 6;                                                         // the sheep sits on the L
+    SHEEP.forEach((row, y) => [...row].forEach((ch, x) => pal[ch] && px(sx + x, y + 1, pal[ch])));
+    return c;
+  }
+  function sub() {
+    const m = mask('The DAIlY FlOCK'), c = document.createElement('canvas'); c.width = m[0].length; c.height = m.length;
+    const g = c.getContext('2d'); g.fillStyle = INK; m.forEach((row, y) => row.forEach((b, x) => b && g.fillRect(x, y, 1, 1))); c.className = 'sub';
+    return c;
+  }
+  const logo = big(), tag = sub();
+  $('#title h1').prepend(logo); $('#title').append(tag);
+  // size: as big as fits under the sky, coarse whole pixels only
+  function fit() {
+    const sky = parseFloat(getComputedStyle(document.body).getPropertyValue('--skypx')) || 120, vw = innerWidth;
+    let k = 2, sk = 2;
+    for (let t = 11; t >= 2; t--) { const s = Math.max(2, Math.round(t / 2)); if (logo.width * t <= vw * .84 && 12 + logo.height * t + 2 * s + tag.height * s <= sky - 24) { k = t; sk = s; break; } }
+    Object.assign(logo.style, { width: logo.width * k + 'px', height: logo.height * k + 'px' });
+    Object.assign(tag.style, { width: tag.width * sk + 'px', height: tag.height * sk + 'px' });
+    $('#title').style.setProperty('--subgap', 2 * sk + 'px');
+  }
+  fit();
+  return { fit };
 })();
 
 /* ---------- the game ---------- */
