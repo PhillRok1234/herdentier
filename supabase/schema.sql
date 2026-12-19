@@ -30,6 +30,9 @@ create table if not exists herd.keywords(pos int, kw text, canon text not null, 
 create table if not exists herd.schedule(day int, idx int, pos int not null, primary key(day, idx));
 -- Einzelne Tage mit abweichender Fragenzahl (z. B. Tag 4: 7 statt 5). done_at = so viele Antworten reichen für die Serie.
 create table if not exists herd.day_size(day int primary key, n int not null, done_at int);
+-- Fragen, die vorgezogen schon gespielt wurden (Tag 4: 115, 116). pos_calc überspringt sie an ihrer regulären Stelle.
+create table if not exists herd.early(pos int primary key);
+insert into herd.early values (115), (116) on conflict do nothing;
 create table if not exists herd.plays(player uuid, day int, idx int, pos int not null, shown_at timestamptz not null,
   status smallint not null default 0, key text, primary key(player, day, idx));
 create index if not exists plays_day on herd.plays(day, idx, key);
@@ -181,10 +184,15 @@ $$ select coalesce((select s.done_at from day_size s where s.day = d), per_day(d
 
 -- Fragenreihenfolge: Tage laufen lückenlos durch die Liste, auch wenn sich die Zahl pro Tag ändert
 create or replace function herd.pos_calc(d int, i int) returns int language plpgsql stable set search_path = herd as $$
-declare c int := (select count(*) from questions); f int; k int; cf config := cfg();
+declare c int := (select count(*) from questions); f int; k int; e int; cf config := cfg();
 begin
   f := coalesce(cf.per_day_from, 1);
   k := case when d < f then (d - 1) * cf.per_day_before + i else (f - 1) * cf.per_day_before + (d - f) * cf.per_day + i end;
+  if k >= 0 then
+    for e in select pos from early order by pos loop
+      if e <= k then k := k + 1; end if;
+    end loop;
+  end if;
   return (k % c + c) % c;
 end $$;
 
